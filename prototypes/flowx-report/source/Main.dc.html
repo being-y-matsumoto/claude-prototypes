@@ -20,6 +20,27 @@ button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 table{border-collapse:collapse;width:100%}
 th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line2);font-size:14px;color:var(--text);white-space:nowrap;vertical-align:middle}
 th{font-size:12px;color:var(--muted);font-weight:500}
+/* レイアウト：普通の画面（〜1439px）は従来どおり。広い画面で横に並べる */
+.fx-page{max-width:1120px}
+.fx-home{display:flex;flex-direction:column;gap:22px}
+.fx-home-side{display:flex;flex-direction:column;gap:16px}
+.fx-wide{display:none}
+.fx-evm,.fx-work{display:flex;flex-direction:column;gap:16px}
+.fx-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.fx-acts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:10px}
+.fx-client{display:flex;flex-direction:column;gap:16px}
+@media (min-width:1440px){
+  .fx-page{max-width:1600px}
+  .fx-home{display:grid;grid-template-columns:minmax(0,3fr) minmax(340px,2fr);align-items:start}
+  .fx-wide{display:flex}
+  .fx-evm,.fx-work{display:grid;grid-template-columns:minmax(0,1fr) 280px;align-items:start}
+  .fx-kpis{grid-template-columns:1fr}
+  .fx-acts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fx-client{display:grid;grid-template-columns:minmax(0,960px) minmax(260px,340px);align-items:start}
+}
+@media (min-width:1800px){
+  .fx-acts{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 </style>
 </helmet>
 <div class="fx {{themeClass}}" style="font-family: 'IBM Plex Sans JP', system-ui, sans-serif; font-variant-numeric: tabular-nums; color: var(--text); background: var(--bg); min-height: 100vh; display: flex; flex-wrap: wrap">
@@ -67,7 +88,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
       </div>
     </div>
 
-    <div style="padding: 28px; display: flex; flex-direction: column; gap: 22px; max-width: 1120px; box-sizing: border-box; width: 100%">
+    <div class="fx-page" style="padding: 28px; display: flex; flex-direction: column; gap: 22px; box-sizing: border-box; width: 100%">
 
       <sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
         <div style="display: flex; flex-direction: column; gap: 22px">
@@ -93,6 +114,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
             </div>
           </div>
 
+          <div class="fx-home">
           <section style="display: flex; flex-direction: column; gap: 10px">
             <h2 style="margin: 0; font-size: 16px; font-weight: 700">判断が必要なこと</h2>
             <button type="button" onClick="{{goCauseA}}" style="text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--dline); border-radius: 12px; padding: 16px 18px; color: var(--text); display: flex; justify-content: space-between; gap: 16px; align-items: center">
@@ -121,6 +143,8 @@ th{font-size:12px;color:var(--muted);font-weight:500}
             </button>
           </section>
 
+          <div class="fx-home-side">
+          <h2 class="fx-wide" style="margin: 0; font-size: 16px; font-weight: 700">先月の結果と力の使われ方</h2>
           <button type="button" onClick="{{goResult}}" style="text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; padding: 14px 18px; color: var(--text); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center; font-family: inherit">
             <span style="display: flex; flex-wrap: wrap; gap: 14px; align-items: center; font-size: 14px">
               <span style="font-weight: 700">先月の打ち手の成績</span>
@@ -129,6 +153,27 @@ th{font-size:12px;color:var(--muted);font-weight:500}
             </span>
             <span style="font-size: 13px; color: var(--accent); white-space: nowrap">結果を見る</span>
           </button>
+          <button type="button" class="fx-wide" onClick="{{goWork}}" style="flex-direction: column; gap: 14px; text-align: left; cursor: pointer; background: var(--surface); border: 1px solid var(--line2); border-radius: 12px; padding: 16px 18px; color: var(--text); font-family: inherit">
+            <span style="display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%">
+              <span style="font-size: 14px; font-weight: 700">力の使われ方（9〜11月）</span>
+              <span style="font-size: 13px; color: var(--accent); white-space: nowrap">内訳を見る</span>
+            </span>
+            <span style="display: flex; align-items: baseline; gap: 10px">
+              <span style="font-size: 28px; font-weight: 700">60<span style="font-size: 14px; color: var(--muted)"> %</span></span>
+              <span style="font-size: 13px; color: var(--muted)">が稼ぐ仕事（前月 63%）</span>
+            </span>
+            <span style="display: flex; width: 100%; height: 14px; border-radius: 4px; overflow: hidden; gap: 2px; background: var(--track)">
+              <span style="width: 59.9%; background: var(--accent)"></span><span style="width: 19.5%; background: #F2A541"></span><span style="width: 20.6%; background: #E5677A"></span>
+            </span>
+            <span style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; width: 100%; font-size: 12px; color: var(--muted)">
+              <span style="display: flex; flex-direction: column; gap: 2px"><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--accent)"></span> 稼ぐ</span><span style="font-size: 15px; font-weight: 700; color: var(--text)">1,816万円</span></span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #F2A541"></span> 追われる</span><span style="font-size: 15px; font-weight: 700; color: var(--text)">592万円</span></span>
+              <span style="display: flex; flex-direction: column; gap: 2px"><span><span style="display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: #E5677A"></span> 直す</span><span style="font-size: 15px; font-weight: 700; color: var(--text)">624万円</span></span>
+            </span>
+            <span style="font-size: 12px; color: var(--muted)">直す仕事の半分近く（3.6人月）は基幹保守</span>
+          </button>
+          </div>
+          </div>
 
           <section style="background: var(--surface); border-radius: 14px; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px">
             <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px">
@@ -217,6 +262,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
               </sc-for>
             </div>
             <div style="flex: 999 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 16px">
+            <div class="fx-evm">
             <div style="background: var(--surface); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 14px">
               <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; align-items: center">
                 <span style="{{ev.chip}}"><span style="{{ev.sq}}"></span>{{ev.title}}</span>
@@ -247,7 +293,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
                 </sc-for>
               </div>
             </div>
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+            <div class="fx-kpis">
               <div style="background: var(--surface); border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 6px">
                 <div style="font-size: 13px; color: var(--muted)">予定に対する進み具合（SPI）</div>
                 <div style="font-size: 30px; font-weight: 700; color: {{ev.spiColor}}">{{ev.spi}}</div>
@@ -264,6 +310,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
                 <div style="font-size: 13px; color: var(--text2)">{{ev.eacText}}</div>
               </div>
             </div>
+            </div>
             <div style="font-size: 12px; color: var(--muted); line-height: 1.7">前提：Redmineのチケットに見積工数が入っていること。計画（PV）：その時点までに終わっている予定の仕事の金額。出来高（EV）：実際に終わった仕事の金額（Redmineのチケット完了から算出）。実コスト（AC）：実際にかかった人件費（工数×単価）。見込みは今のお金の効率が続いた場合。</div>
             </div>
           </div>
@@ -273,6 +320,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
       <sc-if value="{{isWork}}" hint-placeholder-val="{{ false }}">
         <div style="display: flex; flex-direction: column; gap: 16px">
           <h1 style="margin: 0; font-size: 24px; font-weight: 700">開発の力の使われ方（9〜11月）</h1>
+          <div class="fx-work">
           <div style="background: var(--surface); border-radius: 14px; padding: 22px; display: flex; flex-direction: column; gap: 18px">
             <div style="display: flex; gap: 16px; font-size: 13px; flex-wrap: wrap; color: var(--text2)">
               <span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: var(--accent)"></span>稼ぐ仕事（受注範囲の開発）</span>
@@ -289,10 +337,11 @@ th{font-size:12px;color:var(--muted);font-weight:500}
               </div>
             </sc-for>
           </div>
-          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px">
+          <div class="fx-kpis">
             <div style="background: var(--surface); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 13px; color: var(--muted)">稼ぐ仕事</div><div style="font-size: 22px; font-weight: 700">1,816万円</div><div style="font-size: 12px; color: var(--muted)">22.7人月</div></div>
             <div style="background: var(--surface); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 13px; color: var(--muted)">追われる仕事</div><div style="font-size: 22px; font-weight: 700">592万円</div><div style="font-size: 12px; color: var(--muted)">7.4人月</div></div>
             <div style="background: var(--surface); border-radius: 12px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 13px; color: var(--muted)">直す仕事</div><div style="font-size: 22px; font-weight: 700">624万円</div><div style="font-size: 12px; color: var(--muted)">7.8人月</div></div>
+          </div>
           </div>
           <div style="font-size: 12px; color: var(--muted)">Redmineのトラッカー種別とラベル、GitHubのPRラベルをルールで分類しています（AIは使っていません）。</div>
         </div>
@@ -387,7 +436,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
               <div style="background: var(--surface); padding: 16px 20px; display: flex; flex-direction: column; gap: 4px"><div style="font-size: 13px; color: var(--muted)">見込み粗利</div><div style="font-size: 28px; font-weight: 700; color: var(--good)">{{sim.profit}}</div><div style="font-size: 12px; color: var(--muted)">{{sim.planProfit}}</div></div>
             </div>
             <div style="font-size: 13px; color: var(--muted)">打ち手を1つ選ぶと、上の見込みが変わります</div>
-            <div role="radiogroup" aria-label="打ち手" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px">
+            <div role="radiogroup" aria-label="打ち手" class="fx-acts">
               <sc-for list="{{actions}}" as="a" hint-placeholder-count="4">
                 <button type="button" role="radio" aria-checked="{{a.on}}" onClick="{{a.pick}}" style="{{a.style}}">
                   <span style="display: flex; justify-content: space-between; align-items: flex-start; gap: 10px">
@@ -435,6 +484,7 @@ th{font-size:12px;color:var(--muted);font-weight:500}
                   <button type="button" onClick="{{doShare}}" style="min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--accent); background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 700; cursor: pointer">リンクで共有</button>
                 </div>
               </div>
+              <div class="fx-client">
               <article style="background: #FFFFFF; color: #1B2333; border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 22px; border: 1px solid #DDE2E9">
                 <header style="display: flex; flex-direction: column; gap: 6px">
                   <div style="font-size: 12px; color: #5B6474">2026年11月　進捗のご報告｜株式会社サンプルシステムズ</div>
@@ -512,6 +562,28 @@ th{font-size:12px;color:var(--muted);font-weight:500}
                   </sc-if>
                 </section>
               </article>
+              <aside aria-label="社内向けメモ" style="background: var(--surface2); border: 1px dashed var(--line4); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 14px">
+                <div style="display: flex; flex-direction: column; gap: 4px">
+                  <div style="font-size: 15px; font-weight: 700">社内向けメモ</div>
+                  <div style="font-size: 12px; color: var(--muted)">顧客には共有されません（PDF・リンクにも含まれません）</div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px">
+                  <span style="{{memo.chip}}"><span style="{{memo.sq}}"></span>{{memo.short}}</span>
+                  <span style="{{memo.badgeStyle}}">{{memo.status}}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line2); border-radius: 10px; overflow: hidden">
+                  <div style="background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; color: var(--muted)">見込み粗利</div><div style="{{memo.profitStyle}}">{{memo.profit}}</div><div style="font-size: 12px; color: var(--muted)">{{memo.plan}}</div></div>
+                  <div style="background: var(--surface); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><div style="font-size: 12px; color: var(--muted)">遅れの内訳</div><div style="font-size: 20px; font-weight: 700">{{memo.delay}}</div><div style="font-size: 12px; color: var(--muted)">{{memo.delaySub}}</div></div>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 6px">
+                  <div style="font-size: 12px; color: var(--muted)">報告を送る前に</div>
+                  <ul style="margin: 0; padding-left: 18px; font-size: 13px; line-height: 1.7; color: var(--text2)">
+                    <sc-for list="{{memo.notes}}" as="n" hint-placeholder-count="2"><li>{{n}}</li></sc-for>
+                  </ul>
+                </div>
+                <button type="button" onClick="{{memo.go}}" style="align-self: flex-start; min-height: 40px; padding: 0 14px; border-radius: 8px; border: 1px solid var(--line3); background: var(--surface); color: var(--accent); font-size: 13px; font-weight: 700; cursor: pointer; font-family: inherit">{{memo.goLabel}}</button>
+              </aside>
+              </div>
             </div>
           </div>
         </div>
@@ -693,10 +765,18 @@ class Component extends DCLogic {
       planStyle: 'position:absolute;top:0;bottom:0;left:' + P2(cd.t[0]) + ';width:' + P2(cd.t[1] - cd.t[0]) + ';border:1px solid #9AA3B2;border-radius:4px;box-sizing:border-box',
       doneStyle: 'position:absolute;top:0;bottom:0;left:' + P2(cd.t[0]) + ';width:' + P2(Math.min(90, cd.t[1]) - cd.t[0]) + ';background:#3D5BD9;border-radius:4px 0 0 4px',
       extStyle: cd.t[2] > cd.t[1] ? 'position:absolute;top:0;bottom:0;left:' + P2(cd.t[1]) + ';width:' + P2(cd.t[2] - cd.t[1]) + ';background:repeating-linear-gradient(45deg,#E9A23B 0 4px,#F7D9A8 4px 8px);border-radius:0 4px 4px 0' : 'display:none' };
+    const MEMO = {
+      A: { status: '危険', profit: '144万円', plan: '計画 480万円', low: true, delay: '+14日', delaySub: '当社 6日・お客様 8日', notes: ['お客様側の8日（回答待ち）は、ご確認4件への回答期限の合意で縮められる', '回答期限の合意は、打ち手の試算で粗利+144万円の見込み'], goLabel: '打ち手を試算する', go: go('action', { ap: 'A', act: 'deadline', decided: '' }) },
+      C: { status: '注意', profit: '180万円', plan: '計画 300万円', low: true, delay: '+6日', delaySub: '当社 5日・お客様 1日', notes: ['準委任（上限あり）のため、上限を超えた工数は請求できず自社の負担', '報告に書いた引き継ぎ（2名体制）の費用20万円は、粗利の見込みに未反映'], goLabel: '打ち手を試算する', go: go('action', { ap: 'C', act: 'handover', decided: '' }) },
+      D: { status: '危険', profit: '43万円', plan: '計画 240万円', low: true, delay: '±0日', delaySub: '予算超過 +197万円', notes: ['範囲外の改修12件（約90万円分）を追加費用なしで対応している', '報告の「ご相談」で、追加の見積もりと次年度の保守範囲の話を切り出す'], goLabel: '打ち手を試算する', go: go('action', { ap: 'D', act: 'bill', decided: '' }) },
+      B: { status: '順調', profit: '240万円', plan: '計画 240万円', low: false, delay: '±0日', delaySub: '計画どおり', notes: ['余裕は5日。配車管理への応援（1名）の候補', '応援に出すと余裕のうち3日を使うが、遅れは出ない見込み'], goLabel: '月別の推移を見る', go: go('evm', { ep: 'B' }) }
+    };
+    const mm = MEMO[this.state.cl];
+    const memo = { ...tag(this.state.cl), ...mm, badgeStyle: badgeStyle(mm.status), profitStyle: 'font-size:20px;font-weight:700;color:' + (mm.low ? 'var(--danger)' : 'var(--good)') };
     const clientTabs = pick([['A', 'お願い 4件｜遅れあり', true], ['C', 'お願い 1件｜遅れあり', true], ['D', 'お願い 1件', false], ['B', '計画どおり', false]], this.state.cl, 'cl', { toast: '' });
     return {
       decided: this.state.decided || '', decide: () => this.setState({ decided: (cur[0] === 'none' ? '「現状のまま」' : '「' + cur[1] + '」') + 'を12月の打ち手に登録しました。1月のレポートの「前月の打ち手の結果」に表示されます' }),
-      cr, clientTabs, toast: this.state.toast,
+      cr, memo, clientTabs, toast: this.state.toast, goWork: go('work'),
       doPdf: () => this.setState({ toast: 'PDFを作成しました（試作のため実際には出力されません）' }),
       doShare: () => this.setState({ toast: '共有リンクを作成しました（試作）' }),
       nav, legend, projects, flows, ev, evmTabs, work, cause, causeTabs, results, actions, actTabs,
