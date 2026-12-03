@@ -3,6 +3,7 @@
 開発会社の経営者が、月に1回・5分で開発の状況をつかんで判断するためのレポート画面の試作です。
 **数字はすべてダミーです。** 会社名「サンプルシステムズ」と顧客名は架空です。
 
+- ブラウザで見る：https://being-y-matsumoto.github.io/claude-prototypes/prototypes/flowx-report/
 - Claudeのキャンバス（元の試作）：https://claude.ai/artifact/UGyF7b7rddRCzQiP69qg1y
 - 作成：2026-12-03（TeamCreative2 / FLOWX）
 

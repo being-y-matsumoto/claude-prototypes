@@ -5,13 +5,16 @@ Claudeと一緒に作った試作（プロトタイプ）をまとめて置く�
 
 ## 試作の一覧
 
-| フォルダ | 内容 | 作成日 |
-|---|---|---|
-| [flowx-report](prototypes/flowx-report/) | FLOWX 経営レポートの試作（ダミーデータ） | 2026-12-03 |
+| フォルダ | 内容 | ブラウザで見る | 作成日 |
+|---|---|---|---|
+| [flowx-report](prototypes/flowx-report/) | FLOWX 経営レポートの試作（ダミーデータ） | [開く](https://being-y-matsumoto.github.io/claude-prototypes/prototypes/flowx-report/) | 2026-12-03 |
 
 ## 見方
 
-各フォルダの `index.html` をダウンロードして、ブラウザで開くだけで動きます（サーバーは不要です）。
+上の表の「開く」から、ブラウザでそのまま操作できます（GitHub Pagesで公開。URLを知っていれば誰でも開けます）。
+URLは `https://being-y-matsumoto.github.io/claude-prototypes/prototypes/<試作の名前>/` の形です。
+
+手元で見るときは、各フォルダの `index.html` をダウンロードして、ブラウザで開くだけで動きます（サーバーは不要です）。
 書体はGoogle Fontsから読み込むため、オフラインでは別の書体で表示されます。
 
 ## フォルダの決まり
