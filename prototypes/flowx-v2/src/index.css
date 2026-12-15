@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* 画面幅：1440px 以上を「広い画面」、1800px 以上を「さらに広い画面」とする（flowx-report の調整を引き継ぐ） */
+@theme {
+  --breakpoint-wide: 1440px;
+  --breakpoint-xwide: 1800px;
+
+  --color-bg: var(--bg);
+  --color-side: var(--side);
+  --color-surface: var(--surface);
+  --color-surface2: var(--surface2);
+  --color-navon: var(--navon);
+  --color-line: var(--line);
+  --color-line2: var(--line2);
+  --color-line3: var(--line3);
+  --color-line4: var(--line4);
+  --color-track: var(--track);
+  --color-text: var(--text);
+  --color-strong: var(--strong);
+  --color-text2: var(--text2);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-dline: var(--dline);
+  --color-wline: var(--wline);
+  --color-gline: var(--gline);
+  --color-sel: var(--sel);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: 'IBM Plex Sans JP', system-ui, sans-serif;
+}
+
+:root {
+  --bg:#12161F; --side:#0E1219; --surface:#1A202C; --surface2:#161C27; --navon:#1E2636;
+  --line:#222A38; --line2:#2A3242; --line3:#2E3748; --track:#242C3A; --line4:#3A4458;
+  --text:#E6EAF2; --strong:#FFFFFF; --text2:#C4CBD8; --muted:#9AA4B5;
+  --accent:#8FA8FF; --danger:#FF9B9B; --good:#6FD3A0; --warn:#F2C66D;
+  --dline:#5C2E36; --wline:#5A4A22; --gline:#23503C; --sel:#1B2340; --on-accent:#0E1219;
+  --chipmix:100%; --chipbase:#ffffff;
+  --earn: var(--accent); --chased:#F2A541; --fix:#E5677A;
+  color-scheme: dark;
+}
+:root.light {
+  --bg:#F3F5F8; --side:#FFFFFF; --surface:#FFFFFF; --surface2:#F0F2F6; --navon:#E8EDFB;
+  --line:#E2E6EC; --line2:#E2E6EC; --line3:#D3D9E1; --track:#EDF0F4; --line4:#C3CAD5;
+  --text:#1A2230; --strong:#111827; --text2:#3E4757; --muted:#5F6878;
+  --accent:#3D5BD9; --danger:#C0352B; --good:#1E7A4C; --warn:#8A5A00;
+  --dline:#F0C4C0; --wline:#EBD9A8; --gline:#B9DEC8; --sel:#EEF2FF; --on-accent:#FFFFFF;
+  --chipmix:55%; --chipbase:#000000;
+  color-scheme: light;
+}
+
+html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
+button { font-family: inherit; cursor: pointer; }
+ul:not(.list-none) { list-style: disc; }
+button:disabled { cursor: not-allowed; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.tbl { border-collapse: collapse; width: 100%; }
+.tbl th, .tbl td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line2); font-size: 14px; white-space: nowrap; vertical-align: middle; }
+.tbl th { font-size: 12px; color: var(--muted); font-weight: 500; }
+.tbl tbody tr.clickable { cursor: pointer; }
+.tbl tbody tr.clickable:hover td { background: var(--surface2); }
+
+/* Recharts の文字色をテーマに合わせる */
+.recharts-cartesian-axis-tick-value, .recharts-polar-angle-axis-tick-value, .recharts-polar-radius-axis-tick-value { fill: var(--muted); font-size: 12px; }
+.recharts-legend-item-text { color: var(--text2) !important; font-size: 12px; }
+.recharts-tooltip-wrapper .recharts-default-tooltip { background: var(--surface) !important; border: 1px solid var(--line3) !important; border-radius: 8px; color: var(--text); font-size: 13px; }
+
+/* 顧客への報告の紙は、テーマに関係なく白 */
+.paper { --text:#1A2230; --muted:#5F6878; --line2:#E2E6EC; background:#FFFFFF; color:#1A2230; }
