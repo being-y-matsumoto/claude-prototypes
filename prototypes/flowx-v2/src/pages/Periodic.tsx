@@ -16,7 +16,7 @@ export default function Periodic() {
   const route = (amount: number) => (amount >= s.threshold ? '社長に相談' : '部内で解決');
 
   return (
-    <Page title="月次評価" sub="評価が、戦略を選び直す場になる。11月の実績と、11月に打った手の答え合わせ（12/15時点）">
+    <Page title="月次評価" sub="評価が、戦略を選び直す場になる。11月の実績と、11月に打った手の答え合わせ（11月末時点）">
       <Card className="flex flex-col gap-4">
         <H2 right={
           <label className="inline-flex items-center gap-2 text-[13px] text-muted">
@@ -54,7 +54,7 @@ export default function Periodic() {
             </tbody>
           </table>
         </TableWrap>
-        <div className="flex flex-wrap items-center justify-between gap-2"><MixLegend /><Note>ズレが小さければ部内で解決して次の計画に反映し、大きければ社長に根拠付きで相談する。製品Cの金額と目安は仮値。</Note></div>
+        <div className="flex flex-wrap items-center justify-between gap-2"><MixLegend /><Note>ズレが小さければ部内で解決して来月の方針に反映し、大きければ社長に根拠付きで相談する。製品Cの金額と目安は仮値。</Note></div>
       </Card>
 
       <div className="flex flex-col gap-4 wide:grid wide:grid-cols-2 wide:items-start">
@@ -121,7 +121,9 @@ export default function Periodic() {
 
       {modal && (() => {
         const g = INTENT_GAPS.find((x) => x.productId === modal)!;
-        const hist = EFFORT_MIX.filter((x) => x.productId === modal);
+        const hist = EFFORT_MIX.filter((x) => x.productId === modal && x.month <= '2026-11')
+          .map((h) => ({ label: Number(h.month.slice(5)) + '月', earn: h.earn, chased: h.chased, fix: h.fix }));
+        if (modal === 'A') hist.push({ label: '最終週', earn: 45, chased: 35, fix: 20 });
         const prod = PRODUCTS.find((p) => p.id === modal)!;
         return (
           <div role="dialog" aria-modal="true" aria-label="社長への相談の要約" className="fixed inset-0 z-40 bg-black/50 flex items-center justify-center p-4" onClick={() => setModal(null)}>
@@ -131,22 +133,23 @@ export default function Periodic() {
                 <Badge>{g.verdict}</Badge>
               </div>
               <div className="text-sm leading-7">
-                経営のつもりは「<b>{prod.strategy}</b>」ですが、実際は{g.summary}です。
+                経営のつもりは「<b>{prod.strategy}</b>」ですが、11月の月平均は{g.summary}でした。
                 月<b>{yen(g.amountPerMonth)}</b>分の力（月の人件費 {yen(prod.monthlyCost)} のうち）が、新機能ではなく不具合対応に使われています。
+                {modal === 'A' && <> 当番制を始めた最終週は稼ぐ比率が<b>45%</b>まで上がりました。ただし、不具合の多い3機能が残る限り、火消しは戻ります。</>}
               </div>
               <div className="flex flex-col gap-2">
                 <div className="text-xs text-muted">根拠：稼ぐ／追われる／直す の推移</div>
                 {hist.map((h) => (
-                  <div key={h.month} className="grid grid-cols-[48px_minmax(0,1fr)_44px] gap-3 items-center text-[13px]">
-                    <span className="text-muted">{Number(h.month.slice(5))}月</span>
+                  <div key={h.label} className="grid grid-cols-[48px_minmax(0,1fr)_44px] gap-3 items-center text-[13px]">
+                    <span className="text-muted">{h.label}</span>
                     <MixBar earn={h.earn} chased={h.chased} fix={h.fix} h={12} />
                     <span className="text-right font-bold">{h.earn}%</span>
                   </div>
                 ))}
-                <div className="text-xs text-muted">12月は当番制の効果が出て、稼ぐ比率が 20% → 45% に戻りつつある（12/15時点）</div>
+                {modal === 'A' && <div className="text-xs text-muted">最終週：当番制を始めた11月最終週の値</div>}
               </div>
               <div className="rounded-lg bg-surface2 p-3.5 text-[13px] leading-relaxed">
-                相談したいこと：作り直し（投資160万円）を続けるか、「伸ばす」を見直すか。
+                判断がほしいこと：作り直し（投資160万円）を続けるか。続けない場合は、製品Aの「伸ばす」を見直す。部内で打てる手（当番制）はすでに打っています。
               </div>
               <div className="flex justify-end gap-2">
                 <Btn onClick={() => setModal(null)}>閉じる</Btn>

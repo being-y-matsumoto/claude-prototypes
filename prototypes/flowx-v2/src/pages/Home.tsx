@@ -3,6 +3,7 @@ import { useApp } from '../state';
 import { kpis, mixFor, monthLabel, prevMonth, projectsFor, yen, pct } from '../lib/calc';
 import { DELAY_CAUSES, PAST_MEASURES, REPORTS, SES, SES_STATUS, TIMELINE_DAYS, TIMELINE_MONTHS, TODAY, CAUSE_COLORS } from '../data/projects';
 import { Badge, Card, H2, Kpi, MixBar, MixLegend, MoreLink, ProductChip, ProjectChip } from '../components/ui';
+import { PRODUCTS } from '../data/products';
 
 export default function Home() {
   const { s } = useApp();
@@ -81,6 +82,21 @@ export default function Home() {
         </section>
 
         <div className="flex flex-col gap-4">
+          {s.appliedStrategies && (
+            <>
+              <H2 right={<MoreLink to="/review/strategy">選び直しを見る</MoreLink>}>来月（12月）からの方針</H2>
+              <Card pad="px-[18px] py-4" className="flex flex-col gap-2.5 border border-gline">
+                {PRODUCTS.map((p) => (
+                  <div key={p.id} className="flex flex-wrap items-center gap-2 text-[13px]">
+                    <ProductChip id={p.id} name={p.name} />
+                    <Badge>{s.appliedStrategies![p.id]}</Badge>
+                    <span className="text-text2">{s.nextNotes[p.id]}</span>
+                  </div>
+                ))}
+                <div className="text-xs text-muted">月次評価の選び直しで決めた方針。これから始める案件にも反映済み</div>
+              </Card>
+            </>
+          )}
           <H2 right={<MoreLink to="/review/periodic">月次評価を見る</MoreLink>}>先月の打ち手の成績</H2>
           <Card pad="px-[18px] py-4" className="flex flex-col gap-2">
             {past.length > 0 ? (

@@ -12,7 +12,7 @@ export default function StrategyPage() {
   const ps = projectsFor('2026-11');
 
   return (
-    <Page title="選び直して次の計画へ" sub="経営と開発責任者が、同じ数字で選び直す。入力は、製品ごとに伸ばす・守る・畳むを選ぶだけ">
+    <Page title="選び直して、来月の方針と次の案件に反映する" sub="経営と開発責任者が、同じ数字で選び直す。入力は、製品ごとに伸ばす・守る・畳むを選ぶだけ">
       <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
         {PRODUCTS.map((p) => {
           const m = mix.find((x) => x.id === p.id)!;
@@ -33,7 +33,7 @@ export default function StrategyPage() {
               </div>
               <div className="text-[13px] text-text2">{g.summary}。進行中の案件の見込み粗利 {yen(profit)}</div>
               <label className="flex flex-col gap-1.5 text-xs text-muted">
-                次の計画へのメモ
+                来月の方針（いま動いている開発の進め方）
                 <textarea value={s.nextNotes[p.id]} rows={2} onChange={(e) => d({ type: 'nextNote', productId: p.id, value: e.target.value })}
                   className="bg-surface2 border border-line3 rounded-lg p-2.5 text-sm text-text resize-y font-[inherit]" />
               </label>
@@ -43,8 +43,8 @@ export default function StrategyPage() {
         })}
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Note>経営と開発が同じ数字で話せる。反映すると、着手前の案件分析に各製品の戦略が出ます。</Note>
-        <Btn primary onClick={() => { d({ type: 'applyStrategies' }); nav('/plan/projects'); }}>次の計画に反映する</Btn>
+        <Note>反映すると、① 来月の方針がホームに出て、② これから始める案件（着手前の案件分析）に製品の戦略が付きます。「畳む」を選んだ製品の新しい案件は「受けない候補」になります。</Note>
+        <Btn primary onClick={() => { d({ type: 'applyStrategies' }); nav('/plan/projects'); }}>来月の方針と次の案件に反映する</Btn>
       </div>
     </Page>
   );

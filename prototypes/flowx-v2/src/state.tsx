@@ -106,7 +106,7 @@ function reducer(s: State, a: Action): State {
     case 'nextNote':
       return { ...s, nextNotes: { ...s.nextNotes, [a.productId]: a.value } };
     case 'applyStrategies':
-      return { ...s, appliedStrategies: { ...s.strategies }, toast: '次の計画に反映しました' };
+      return { ...s, appliedStrategies: { ...s.strategies }, toast: '来月の方針と次の案件に反映しました' };
     case 'learning':
       return { ...s, learnings: [...s.learnings, a.text], toast: '学びを保存しました' };
     case 'threshold':

@@ -24,7 +24,7 @@ export default function PlanProjects() {
     <Page title="案件分析" sub="これから始める案件の特性と必要スキルを、人数単位で整理する。人員とスキルの過不足がない計画を立てる">
       {s.appliedStrategies && (
         <div className="rounded-xl border border-gline bg-surface px-4 py-3 text-sm">
-          選び直しの結果を反映しました：{PRODUCTS.map((p) => `${p.name} ${s.appliedStrategies![p.id]}`).join('、')}。ここから次の計画が始まります。
+          選び直しの結果を反映しました：{PRODUCTS.map((p) => `${p.name} ${s.appliedStrategies![p.id]}`).join('、')}。これから始める案件に、製品の戦略が付きます（来月の方針はホームに表示）。
         </div>
       )}
       <Card className="flex flex-col gap-3">
@@ -60,7 +60,7 @@ export default function PlanProjects() {
                   <tr key={p.id} className="clickable" onClick={() => nav(`/plan/projects/${p.id}`)}>
                     <td className="font-bold">{p.name}</td>
                     <td><ProductChip id={p.productId} name={PRODUCTS.find((x) => x.id === p.productId)!.name} /></td>
-                    <td><Badge>{strategyOf(s, p.productId)}</Badge></td>
+                    <td><span className="inline-flex items-center gap-1.5"><Badge>{strategyOf(s, p.productId)}</Badge>{strategyOf(s, p.productId) === '畳む' && <Badge tone="danger">受けない候補</Badge>}</span></td>
                     <td>{p.sizeManMonths}人月</td>
                     <td><span aria-label={`難易度 ${p.difficulty}`}>{'●'.repeat(p.difficulty)}<span className="text-line4">{'●'.repeat(5 - p.difficulty)}</span></span></td>
                     <td>{sim ? `${sim.name}（${sim.client}）` : '—'}</td>

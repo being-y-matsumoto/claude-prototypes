@@ -52,7 +52,7 @@ export const STAGE_WAITS: StageWait[] = [
 // 製品の改善施策と答え合わせ（発表資料）
 export const IMPROVEMENTS: Improvement[] = [
   { id: 'imp-a1', productId: 'A', label: '不具合対応を当番2名に', aim: '残りの人を新機能（稼ぐ）に戻す',
-    result: '効いた', outcome: 'リリース 月2本→3本（稼ぐ 20%→45%）', money: '月160万円分の力が新機能へ' },
+    result: '効いた', outcome: 'リリース 月2本→3本。始めた最終週は稼ぐ 20%→45%', money: '月160万円分の力が新機能へ' },
   { id: 'imp-a2', productId: 'A', label: '不具合の多い3機能を作り直す', aim: '追われる時間そのものを減らす',
     result: '継続', outcome: '作り直し中。不具合の件数で来月判定', money: '投資 160万円' },
   { id: 'imp-c1', productId: 'C', label: 'レビュー専任を置く', aim: '待ち 4.5日 → 2日以下をめざす',
@@ -66,7 +66,7 @@ export const INTENT_GAPS: IntentGap[] = [
   { productId: 'C', verdict: '詰まり', summary: '稼ぐ5割でも、レビュー待ち4.5日で出荷が遅れる', amountPerMonth: 96 },
 ];
 
-// 次の計画へのメモ（発表資料）
+// 来月の方針（発表資料）
 export const NEXT_PLAN_NOTES: Record<string, string> = {
   A: '当番制を続け、作り直しを進める',
   B: '新機能は作らない（選ばない）',
