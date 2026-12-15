@@ -8,7 +8,7 @@ Claudeと一緒に作った試作（プロトタイプ）をまとめて置く�
 | フォルダ | 内容 | ブラウザで見る | 作成日 |
 |---|---|---|---|
 | [flowx-report](prototypes/flowx-report/) | FLOWX 経営レポートの試作（ダミーデータ） | [開く](https://being-y-matsumoto.github.io/claude-prototypes/prototypes/flowx-report/) | 2026-12-03 |
-| [flowx-v2](prototypes/flowx-v2/) | FLOWX モック v2：着手前→進行中→完了後のサイクル全体（15画面、ダミーデータ） | [開く](https://being-y-matsumoto.github.io/claude-prototypes/prototypes/flowx-v2/dist/) | 2026-12-15 |
+| [flowx-v2](prototypes/flowx-v2/) | FLOWX モック v2：業務パッケージメーカー版。実行・改善→評価→計画のサイクル（6画面、ダミーデータ） | [開く](https://being-y-matsumoto.github.io/claude-prototypes/prototypes/flowx-v2/dist/) | 2026-12-15 |
 
 ## 見方
 

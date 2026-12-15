@@ -53,7 +53,7 @@ export function ProductChip({ id, name }: { id: string; name: string }) {
 const toneOf = (v: string): 'good' | 'warn' | 'danger' | 'muted' => {
   if (['順調', '効いた', '一致', '確定', '部内で解決', '回答済み', '伸ばす'].includes(v)) return 'good';
   if (['注意', '一部効いた', '詰まり', '継続', '編成中', '未回答', '守る'].includes(v)) return 'warn';
-  if (['要判断', '効かず', 'ズレ', '社長に相談', '畳む'].includes(v)) return 'danger';
+  if (['要判断', '効かず', 'ズレ', '社長に相談', '終わらせる'].includes(v)) return 'danger';
   return 'muted';
 };
 
@@ -135,21 +135,19 @@ export function MixLegend() {
   );
 }
 
-export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: T[]; onChange: (v: T) => void; label: string }) {
+export function Segmented<T extends string>({ value, options, onChange, label, hints }: { value: T; options: T[]; onChange: (v: T) => void; label: string; hints?: Record<string, string> }) {
   return (
-    <div role="radiogroup" aria-label={label} className="inline-flex rounded-lg border border-line3 p-0.5 bg-surface2">
-      {options.map((o) => (
-        <button
-          key={o}
-          type="button"
-          role="radio"
-          aria-checked={value === o}
-          onClick={() => onChange(o)}
-          className={`px-3.5 py-1.5 rounded-md text-[13px] font-bold border-0 ${value === o ? 'bg-sel text-accent' : 'bg-transparent text-muted'}`}
-        >
-          {o}
-        </button>
-      ))}
+    <div role="radiogroup" aria-label={label} className={`grid gap-1 rounded-xl border border-line3 p-1 bg-surface2 ${hints ? 'w-full' : 'w-fit'}`} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+      {options.map((o) => {
+        const on = value === o;
+        return (
+          <button key={o} type="button" role="radio" aria-checked={on} onClick={() => onChange(o)}
+            className={`rounded-lg border-0 px-3 py-2 flex flex-col items-center gap-0.5 ${on ? 'bg-accent text-on-accent shadow-sm' : 'bg-transparent text-text2 hover:bg-surface'}`}>
+            <span className="text-sm font-bold">{o}</span>
+            {hints && <span className={`text-[11px] leading-snug text-center ${on ? 'opacity-90' : 'text-muted'}`}>{hints[o]}</span>}
+          </button>
+        );
+      })}
     </div>
   );
 }

@@ -1,95 +1,108 @@
-import type { Month, Project, ProjectSnapshot } from '../types';
-import { PROJECTS, SES, SES_STATUS, SNAPSHOTS, EVM } from '../data/projects';
-import { EFFORT_MIX, MONTHS, PRODUCTS } from '../data/products';
+import type { Month, Release } from '../types';
+import { COST_PER_INQUIRY, EFFORT_MIX, MONTHS, PRODUCTS, RIPPLES, INTENT_GAPS } from '../data/products';
+import { RELEASES, SNAPSHOTS, MEASURE_OPTIONS, AXIS_START } from '../data/releases';
 
-export const yen = (v: number) => v.toLocaleString('ja-JP') + '万円';
-export const signedYen = (v: number) => (v > 0 ? '+' : v < 0 ? '−' : '±') + Math.abs(v).toLocaleString('ja-JP') + '万円';
-export const signedDays = (v: number) => (v > 0 ? '+' + v + '日' : v < 0 ? '−' + Math.abs(v) + '日' : '±0日');
-export const pct = (v: number) => Math.round(v) + '%';
-
+export const yen = (v: number) => Math.round(v).toLocaleString('ja-JP') + '万円';
+export const diffYen = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(Math.round(v)).toLocaleString('ja-JP') + '万円';
+export const monthLabel = (m: Month) => Number(m.slice(5)) + '月';
 export function prevMonth(m: Month): Month | null {
   const i = MONTHS.findIndex((x) => x.id === m);
   return i > 0 ? MONTHS[i - 1].id : null;
 }
-export const monthLabel = (m: Month) => Number(m.slice(5)) + '月';
 
-export function snapshot(projectId: string, month: Month): ProjectSnapshot {
-  const s = SNAPSHOTS.find((x) => x.projectId === projectId && x.month === month);
-  if (!s) throw new Error('snapshot not found: ' + projectId + month);
-  return s;
+// ---- 日付 ----
+const D = (s: string) => new Date(s + 'T00:00:00');
+const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+export const md = (s: string) => `${Number(s.slice(5, 7))}/${Number(s.slice(8, 10))}`;
+/** 営業日を足す（土日を飛ばす） */
+export function addBusinessDays(start: string, n: number) {
+  const d = D(start);
+  let left = n;
+  while (left > 0) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() !== 0 && d.getDay() !== 6) left--;
+  }
+  return iso(d);
 }
+export const calendarDays = (a: string, b: string) => Math.round((D(b).getTime() - D(a).getTime()) / 86400000);
+export const dayIndex = (s: string) => calendarDays(AXIS_START, s);
 
-export interface ProjectView extends Project, ProjectSnapshot {
-  forecastGrossProfit: number;
-}
-
-export function projectsFor(month: Month): ProjectView[] {
-  return PROJECTS.map((p) => {
-    const s = snapshot(p.id, month);
-    return { ...p, ...s, forecastGrossProfit: p.planGrossProfit - s.delayCost - s.overBudgetCost };
-  });
-}
-
-export function projectById(id: string) {
-  return PROJECTS.find((p) => p.id === id);
-}
+// ---- 製品 ----
+export const productById = (id: string) => PRODUCTS.find((p) => p.id === id)!;
 
 export function mixFor(month: Month) {
   return PRODUCTS.map((p) => {
     const m = EFFORT_MIX.find((x) => x.productId === p.id && x.month === month)!;
-    return { ...p, earn: m.earn, chased: m.chased, fix: m.fix, fireCost: Math.round(p.monthlyCost * (m.chased + m.fix) / 100) };
+    return {
+      ...p, earn: m.earn, chased: m.chased, fix: m.fix,
+      earnCost: Math.round((p.monthlyCost * m.earn) / 100),
+      chasedCost: Math.round((p.monthlyCost * m.chased) / 100),
+      fixCost: Math.round((p.monthlyCost * m.fix) / 100),
+      fireCost: Math.round((p.monthlyCost * (m.chased + m.fix)) / 100),
+    };
   });
 }
 
-/** 全社の稼ぐ仕事比率＝製品の稼ぐ比率の単純平均 */
-export function earnRatio(month: Month) {
-  const m = mixFor(month);
-  return m.reduce((n, x) => n + x.earn, 0) / m.length;
+export function rippleFor(productId: string, month: Month) {
+  const r = RIPPLES.find((x) => x.productId === productId && x.month === month)!;
+  const support = Math.round(r.inquiries * COST_PER_INQUIRY);
+  return { ...r, support, total: support + r.salesCost };
 }
 
-export function kpis(month: Month) {
-  const ps = projectsFor(month);
-  const plan = ps.reduce((n, p) => n + p.planGrossProfit, 0);
-  const forecast = ps.reduce((n, p) => n + p.forecastGrossProfit, 0);
-  const delay = ps.reduce((n, p) => n + p.delayCost, 0);
-  const over = ps.reduce((n, p) => n + p.overBudgetCost, 0);
-  const decisions = ps.filter((p) => p.status === '要判断').length + (SES_STATUS[month] === '要判断' ? SES.length : 0);
-  return { plan, forecast, delay, over, excess: delay + over, earn: earnRatio(month), decisions };
+// ---- リリース ----
+export const releaseById = (id: string) => RELEASES.find((r) => r.id === id)!;
+export const snapshot = (releaseId: string, month: Month) => SNAPSHOTS.find((s) => s.releaseId === releaseId && s.month === month)!;
+
+export interface Impact { delayDays: number; extraDev: number; revenueShift: number; total: number; releaseDate: string; calDays: number; addedCost: number }
+
+/** 遅れ日数と前提から、追加の開発費・売上の後ろ倒し・リリース日を計算する */
+export function impactOf(r: Release, delayDays: number, addedCost = 0, assume?: { revenuePerMonth?: number; costPerDay?: number }) {
+  const cpd = assume?.costPerDay ?? r.costPerDay;
+  const rev = assume?.revenuePerMonth ?? r.revenuePerMonth;
+  const releaseDate = addBusinessDays(r.planned, delayDays);
+  const calDays = calendarDays(r.planned, releaseDate);
+  const other = r.otherExtra.reduce((n, x) => n + x.amount, 0);
+  const extraDev = Math.round(delayDays * cpd) + addedCost + other;
+  const revenueShift = Math.round((rev * calDays) / 30);
+  return { delayDays, extraDev, revenueShift, total: extraDev + revenueShift, releaseDate, calDays, addedCost } as Impact;
 }
 
-export function evmIndex(projectId: string) {
-  const pts = EVM[projectId];
-  const nov = pts.find((p) => p.month === '11月')!;
-  const p = projectById(projectId)!;
+export function evmIndex(r: Release) {
+  const nov = r.evm.find((p) => p.month === '11月')!;
   const spi = nov.ev! / nov.pv!;
   const cpi = nov.ev! / nov.ac!;
-  const eac = Math.round(p.bac / cpi);
-  return { spi, cpi, eac, bac: p.bac };
+  return { spi, cpi, eac: Math.round(r.bac / cpi) };
 }
 
-/** 会社全体の EVM（各案件の値を月ごとに合計） */
-export function companyEvm() {
-  const months = ['9月', '10月', '11月', '12月', '1月', '2月', '3月'];
-  return months.map((m) => {
-    const row: { month: string; pv?: number; ev?: number; ac?: number; forecast?: number } = { month: m };
-    for (const key of ['pv', 'ev', 'ac', 'forecast'] as const) {
-      let sum = 0, any = false;
-      for (const id of Object.keys(EVM)) {
-        const pts = EVM[id];
-        // その月の値がなければ、直前の値を使う（完了済みの案件の累計を保つ）
-        const idx = months.indexOf(m);
-        let v: number | undefined;
-        for (let i = idx; i >= 0 && v === undefined; i--) {
-          const pt = pts.find((x) => x.month === months[i]);
-          if (pt && pt[key] !== undefined) v = pt[key];
-          if (key === 'ev' || key === 'ac') break;
-        }
-        if (v !== undefined) { sum += v; any = true; }
-      }
-      if (any) row[key] = sum;
-    }
-    if (months.indexOf(m) > 2) { delete row.ev; delete row.ac; }
-    if (months.indexOf(m) < 2) delete row.forecast;
-    return row;
+/** 打ち手の組み合わせごとの影響 */
+export function combos(r: Release, assume?: { revenuePerMonth?: number; costPerDay?: number }) {
+  const base = snapshot(r.id, '2026-11').delayDays;
+  const opts = MEASURE_OPTIONS.filter((o) => o.releaseId === r.id);
+  const sets: string[][] = [[]];
+  for (const o of opts) for (const s of [...sets]) sets.push([...s, o.id]);
+  return sets.map((ids) => {
+    const chosen = opts.filter((o) => ids.includes(o.id));
+    const days = Math.max(0, base - chosen.reduce((n, o) => n + o.reduceDays, 0));
+    const added = chosen.reduce((n, o) => n + o.addedCost, 0);
+    return { ids: [...ids].sort(), label: chosen.map((o) => o.label.replace(/（.*）$/, '')).join('＋') || '何もしない', ...impactOf(r, days, added, assume) };
   });
 }
+
+// ---- 全社の KPI ----
+export function kpis(month: Month) {
+  const mix = mixFor(month);
+  const invest = mix.reduce((n, p) => n + p.monthlyCost, 0);
+  const fire = mix.reduce((n, p) => n + p.fireCost, 0);
+  const earn = mix.reduce((n, p) => n + p.earn, 0) / mix.length;
+  let extraDev = 0, revenueShift = 0;
+  for (const r of RELEASES) {
+    const imp = impactOf(r, snapshot(r.id, month).delayDays);
+    if (snapshot(r.id, month).delayDays > 0) { extraDev += imp.extraDev; revenueShift += imp.revenueShift; }
+  }
+  const ripple = PRODUCTS.reduce((n, p) => n + rippleFor(p.id, month).total, 0);
+  const releaseDecisions = RELEASES.filter((r) => snapshot(r.id, month).status === '要判断').length;
+  const productDecisions = mix.filter((p) => p.chased + p.fix >= 75).length;
+  return { invest, fire, earn, extraDev, revenueShift, delayImpact: extraDev + revenueShift, ripple, decisions: releaseDecisions + productDecisions };
+}
+
+export const gapOf = (pid: string) => INTENT_GAPS.find((g) => g.productId === pid)!;

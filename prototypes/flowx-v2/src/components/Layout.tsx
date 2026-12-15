@@ -1,36 +1,30 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useApp } from '../state';
 import { MONTHS } from '../data/products';
-import { PROJECTS } from '../data/projects';
+import { PRODUCTS } from '../data/products';
+import { EvidencePanel } from './Evidence';
 import type { Month } from '../types';
 
-const NAV: { stage: 'home' | 'plan' | 'run' | 'review'; title: string; sub?: string; items: { to: string; label: string; match: string }[] }[] = [
-  { stage: 'home', title: '', items: [{ to: '/', label: 'ホーム', match: '^/$' }] },
-  { stage: 'plan', title: '着手前', sub: '計画・体制づくり', items: [
-    { to: '/plan/projects', label: '案件分析', match: '^/plan/projects' },
-    { to: '/plan/talents', label: 'タレント', match: '^/plan/talents' },
-    { to: '/plan/hearing', label: 'ヒアリングシート', match: '^/plan/hearing' },
+const NAV: { stage: 'run' | 'review' | 'plan'; title: string; sub: string; items: { to: string; label: string; match: string }[] }[] = [
+  { stage: 'run', title: '実行・改善', sub: '今の状況と打ち手', items: [
+    { to: '/', label: 'ホーム', match: '^/$' },
+    { to: '/products/A', label: '製品', match: '^/products' },
+    { to: '/releases/a30', label: 'リリースの遅れと原因', match: '^/releases/[^/]+$' },
+    { to: '/releases/a30/measures', label: '打ち手の試算', match: '/measures$' },
   ] },
-  { stage: 'run', title: '進行中', sub: '実行・改善', items: [
-    { to: '/run/projects', label: '案件一覧', match: '^/run/projects$' },
-    { to: '/run/projects/haisha/causes', label: '遅れ・超過の原因', match: '/causes$' },
-    { to: '/run/projects/haisha/trend', label: '月別の推移', match: '/trend$' },
-    { to: '/run/projects/haisha/measures', label: '打ち手の試算', match: '/measures$' },
-    { to: '/run/projects/haisha/report', label: '顧客への報告', match: '/report$' },
-    { to: '/run/products', label: '製品別の力の使われ方', match: '^/run/products' },
+  { stage: 'review', title: '評価', sub: '答え合わせ', items: [
+    { to: '/review', label: '月次評価', match: '^/review' },
   ] },
-  { stage: 'review', title: '完了後', sub: '評価・還元', items: [
-    { to: '/review/periodic', label: '月次評価', match: '^/review/periodic' },
-    { to: '/review/retro/zaiko', label: '終了後の振り返り', match: '^/review/retro' },
-    { to: '/review/strategy', label: '選び直し', match: '^/review/strategy' },
+  { stage: 'plan', title: '計画', sub: '選び直して次へ', items: [
+    { to: '/plan', label: '選び直しと次のリリース', match: '^/plan' },
   ] },
 ];
 
 function stageOf(path: string) {
   if (path.startsWith('/plan')) return 'plan';
-  if (path.startsWith('/run')) return 'run';
   if (path.startsWith('/review')) return 'review';
-  return 'home';
+  if (path.startsWith('/about')) return 'about';
+  return 'run';
 }
 
 export default function Layout() {
@@ -71,18 +65,18 @@ export default function Layout() {
           ))}
         </nav>
         <div className="flex flex-col gap-2 px-2.5">
-          <div className="text-xs text-muted">案件</div>
-          {PROJECTS.map((p) => (
-            <div key={p.id} className="flex items-center gap-2 text-[13px] text-text2">
+          <div className="text-xs text-muted">製品</div>
+          {PRODUCTS.map((p) => (
+            <NavLink key={p.id} to={`/products/${p.id}`} className="flex items-center gap-2 text-[13px] text-text2 no-underline hover:text-text">
               <span className="inline-block w-2 h-2 rounded-[2px]" style={{ background: p.color }} />
-              {p.name}
-            </div>
+              {p.name}<span className="text-[11px] text-muted truncate">{p.desc.replace(/（.*）/, '')}</span>
+            </NavLink>
           ))}
         </div>
         <div className="mt-auto rounded-xl bg-surface2 p-3 flex flex-col gap-1">
           <div className="text-xs text-muted">表示中の会社</div>
           <div className="text-sm font-bold">サンプルシステムズ（架空）</div>
-          <div className="text-xs text-muted">エンジニア30名</div>
+          <div className="text-xs text-muted">業務パッケージメーカー・エンジニア30名</div>
         </div>
       </aside>
 
@@ -99,6 +93,7 @@ export default function Layout() {
             </select>
           </label>
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
+            <NavLink to="/about" className={`inline-flex items-center rounded-full border px-3.5 min-h-9 text-[13px] no-underline ${stage === 'about' ? 'border-accent text-accent' : 'border-line3 text-text'}`}>FLOWXのしくみ</NavLink>
             <button
               type="button"
               onClick={() => d({ type: 'theme' })}
@@ -107,7 +102,7 @@ export default function Layout() {
               ◐ {s.theme === 'dark' ? 'ライトにする' : 'ダークにする'}
             </button>
             <span>最終同期 11/30 06:00</span>
-            {['Redmine', 'GitHub', 'Slack'].map((x) => (
+            {['Redmine', 'GitHub', 'Slack', 'サポート'].map((x) => (
               <span key={x} className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-good" />{x}</span>
             ))}
             <span className="rounded-full bg-surface2 px-3 py-1 text-text2">開発部長</span>
@@ -118,6 +113,7 @@ export default function Layout() {
         </div>
       </main>
 
+      <EvidencePanel />
       {s.toast && (
         <div role="status" className="fixed bottom-6 left-1/2 -translate-x-1/2 rounded-lg bg-strong text-bg px-5 py-3 text-sm font-bold shadow-lg z-50">
           {s.toast}
