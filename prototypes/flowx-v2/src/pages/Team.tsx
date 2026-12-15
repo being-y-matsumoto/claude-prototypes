@@ -6,6 +6,8 @@ import { RELEASES } from '../data/releases';
 import { productById } from '../lib/calc';
 import { availability, estimate, needs, outsourceBands, singleHolders, supply, teamFill } from '../lib/estimate';
 import { useApp } from '../state';
+import TeamPower from '../components/TeamPower';
+import { teamPower } from '../lib/teamPower';
 
 const cellBg = ['transparent', 'color-mix(in srgb, var(--accent) 18%, transparent)', 'color-mix(in srgb, var(--accent) 45%, transparent)', 'var(--accent)'];
 
@@ -48,6 +50,7 @@ export default function Team() {
   const est = estimate(proj);
   const riskDays = pairDays + outDays;
   const riskMoney = Math.round(riskDays * est.costPerDay);
+  const power = teamPower(s.teamSel, out, proj, nd, s.strategies);
 
   return (
     <div className="flex flex-col gap-[22px]">
@@ -134,7 +137,8 @@ export default function Team() {
           </div>
         </Card>
 
-        <div className="flex flex-col gap-4 wide:sticky wide:top-4">
+        <div className="flex flex-col gap-4">
+          <TeamPower p={power} />
           <Card className="flex flex-col gap-3">
             <H2 right={<span className="text-xs text-muted">選択中 {s.teamSel.length}名</span>}>候補者（マッチ度順）</H2>
             <div className="flex flex-col gap-2 max-h-[560px] overflow-y-auto pr-1">
