@@ -7,7 +7,7 @@ export function Page({ title, sub, actions, children }: { title: string; sub?: R
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 text-2xl font-bold">{title}</h1>
+          <h1 className="fx-h1 m-0 text-2xl font-bold">{title}</h1>
           {sub && <div className="text-sm text-muted">{sub}</div>}
         </div>
         {actions}
@@ -18,13 +18,13 @@ export function Page({ title, sub, actions, children }: { title: string; sub?: R
 }
 
 export function Card({ children, className = '', pad = 'p-5' }: { children: ReactNode; className?: string; pad?: string }) {
-  return <div className={`bg-surface rounded-[14px] ${pad} ${className}`}>{children}</div>;
+  return <div className={`fx-card bg-surface rounded-[14px] ${pad} ${className}`}>{children}</div>;
 }
 
 export function H2({ children, right }: { children: ReactNode; right?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-3">
-      <h2 className="m-0 text-base font-bold">{children}</h2>
+      <h2 className="fx-h2 m-0 text-base font-bold">{children}</h2>
       {right}
     </div>
   );
@@ -65,7 +65,7 @@ export function Badge({ children, tone }: { children: string; tone?: 'good' | 'w
     danger: 'text-danger border-dline',
     muted: 'text-muted border-line3',
   }[t];
-  return <span className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${cls}`}>{children}</span>;
+  return <span className={`fx-badge inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-bold whitespace-nowrap ${cls}`}>{children}</span>;
 }
 
 export const StatusBadge = ({ s }: { s: Status }) => <Badge>{s}</Badge>;
@@ -99,8 +99,8 @@ export function Btn({ children, onClick, disabled, primary, className = '' }: { 
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className={`min-h-10 px-4 rounded-lg text-sm font-bold border transition-opacity disabled:opacity-40 ${
-        primary ? 'bg-accent text-on-accent border-accent' : 'bg-surface text-text border-line3'
+      className={`fx-btn min-h-10 px-4 rounded-lg text-sm font-bold border transition-opacity disabled:opacity-40 ${
+        primary ? 'fx-primary bg-accent text-on-accent border-accent' : 'bg-surface text-text border-line3'
       } ${className}`}
     >
       {children}
@@ -137,7 +137,7 @@ export function MixLegend() {
 
 export function Segmented<T extends string>({ value, options, onChange, label, hints }: { value: T; options: T[]; onChange: (v: T) => void; label: string; hints?: Record<string, string> }) {
   return (
-    <div role="radiogroup" aria-label={label} className={`grid gap-1 rounded-xl border border-line3 p-1 bg-surface2 ${hints ? 'w-full' : 'w-fit'}`} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
+    <div role="radiogroup" aria-label={label} className={`fx-seg grid gap-1 rounded-xl border border-line3 p-1 bg-surface2 ${hints ? 'w-full' : 'w-fit'}`} style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
       {options.map((o) => {
         const on = value === o;
         return (

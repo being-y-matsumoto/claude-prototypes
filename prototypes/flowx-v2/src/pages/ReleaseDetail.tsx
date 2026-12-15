@@ -1,4 +1,5 @@
 import { useNavigate, useParams } from 'react-router-dom';
+import { ReleaseHero } from '../components/ThemeHero';
 import { CartesianGrid, Legend, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import ReleaseFrame from '../components/ReleaseFrame';
 import { Btn, Card, H2, Note } from '../components/ui';
@@ -36,6 +37,7 @@ export default function ReleaseDetail() {
 
   return (
     <ReleaseFrame id={id} tab="detail" title="リリースの遅れと原因">
+      <ReleaseHero id={id} />
       <Card pad="p-0" className="grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] divide-x divide-line2 overflow-hidden">
         <Stat label="開発費（計画→見込み）" from={yen(r.bac)} to={yen(r.bac + im.extraDev)} ev={`dev:${id}`} note={sn.delayDays > 0 ? `追加 ${yen(im.extraDev)}` : '計画どおり'} bad={im.extraDev > 0} />
         <Stat label="リリース日（計画→見込み）" from={md(r.planned)} to={md(im.releaseDate)} ev={`date:${id}`} note={sn.delayDays > 0 ? `+${sn.delayDays}営業日（暦日で${im.calDays}日）` : id === 'b27' ? `3/31 必達。余裕 ${B_SLACK_DAYS}営業日` : '計画どおり'} bad={sn.delayDays > 0} />

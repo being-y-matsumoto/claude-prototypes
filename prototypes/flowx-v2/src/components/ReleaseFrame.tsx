@@ -12,7 +12,7 @@ export default function ReleaseFrame({ id, tab, title, children }: { id: string;
   return (
     <div className="flex flex-col gap-[18px]">
       <div className="flex flex-col gap-3">
-        <h1 className="m-0 text-2xl font-bold">{title}</h1>
+        <h1 className="fx-h1 m-0 text-2xl font-bold">{title}</h1>
         <nav aria-label="リリースの画面" className="flex flex-wrap gap-1 border-b border-line2">
           {[{ t: 'detail', l: '遅れと原因' }, { t: 'measures', l: '打ち手の試算' }].map((x) => (
             <NavLink key={x.t} to={path(id, x.t)} end

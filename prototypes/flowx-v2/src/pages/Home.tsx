@@ -53,7 +53,7 @@ export default function Home() {
   return (
     <>
       <div className="flex flex-wrap items-baseline justify-between gap-3">
-        <h1 className="m-0 text-2xl font-bold">{monthLabel(m)}の状況</h1>
+        <h1 className="fx-h1 m-0 text-2xl font-bold">{monthLabel(m)}の状況</h1>
         <span className="text-xs text-muted">下線のある数字は、押すと計算の根拠が開きます</span>
       </div>
 

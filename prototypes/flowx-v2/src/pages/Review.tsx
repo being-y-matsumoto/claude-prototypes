@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { ReviewHero } from '../components/ThemeHero';
 import { Link } from 'react-router-dom';
 import { Badge, Btn, Card, H2, JudgeBadge, MixBar, MixLegend, Note, ProductChip, Segmented } from '../components/ui';
 import { Ev } from '../components/Evidence';
@@ -34,9 +35,11 @@ export default function Review() {
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-2xl font-bold">月次評価</h1>
+        <h1 className="fx-h1 m-0 text-2xl font-bold">月次評価</h1>
         <div className="text-sm text-muted">評価が、戦略を選び直す場になる。11月の実績と、打った手の答え合わせ（11月末時点）</div>
       </div>
+
+      <ReviewHero />
 
       <Card className="flex flex-col gap-2 border border-line3">
         <H2>判定の基準</H2>

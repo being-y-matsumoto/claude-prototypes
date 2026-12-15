@@ -5,7 +5,14 @@ import type { EvidenceKey } from './components/Evidence';
 import { NEW_PROJECT_DEFAULT, RETRO } from './data/plan';
 import type { NewProject } from './lib/estimate';
 
-type Theme = 'dark' | 'light';
+export type Theme = 'dark' | 'light' | 'war' | 'rail' | 'sengoku';
+export const THEMES: { id: Theme; label: string }[] = [
+  { id: 'dark', label: 'ダーク（標準）' },
+  { id: 'light', label: 'ライト' },
+  { id: 'war', label: '作戦司令室（戦略ゲーム風）' },
+  { id: 'rail', label: '鉄道すごろく（ボードゲーム風）' },
+  { id: 'sengoku', label: '戦国国盗り（歴史シミュレーション風）' },
+];
 
 export interface State {
   month: Month;
@@ -26,7 +33,7 @@ export interface State {
 
 type Action =
   | { type: 'month'; month: Month }
-  | { type: 'theme' }
+  | { type: 'theme'; value: Theme }
   | { type: 'decide'; measure: DecidedMeasure }
   | { type: 'undecide'; id: string }
   | { type: 'strategy'; productId: string; value: Strategy }
@@ -44,7 +51,8 @@ type Action =
 
 function loadTheme(): Theme {
   try {
-    return localStorage.getItem('flowx-theme') === 'light' ? 'light' : 'dark';
+    const v = localStorage.getItem('flowx-theme');
+    return v === 'light' || v === 'war' || v === 'rail' || v === 'sengoku' ? v : 'dark';
   } catch {
     return 'dark';
   }
@@ -70,7 +78,7 @@ const initial: State = {
 function reducer(s: State, a: Action): State {
   switch (a.type) {
     case 'month': return { ...s, month: a.month };
-    case 'theme': return { ...s, theme: s.theme === 'dark' ? 'light' : 'dark' };
+    case 'theme': return { ...s, theme: a.value };
     case 'decide': {
       const same = s.decided.find((m) => m.releaseId === a.measure.releaseId);
       if (same && same.optionIds.join('+') === a.measure.optionIds.join('+')) return { ...s, toast: 'この打ち手はすでに登録されています' };
@@ -100,6 +108,9 @@ export function StateProvider({ children }: { children: ReactNode }) {
   const [s, d] = useReducer(reducer, { ...initial, theme: loadTheme() });
   useEffect(() => {
     document.documentElement.classList.toggle('light', s.theme === 'light');
+    document.documentElement.classList.toggle('war', s.theme === 'war');
+    document.documentElement.classList.toggle('rail', s.theme === 'rail');
+    document.documentElement.classList.toggle('sengoku', s.theme === 'sengoku');
     try {
       localStorage.setItem('flowx-theme', s.theme);
     } catch {

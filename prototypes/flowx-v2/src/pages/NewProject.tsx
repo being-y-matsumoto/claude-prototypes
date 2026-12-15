@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { NewProjectHero } from '../components/ThemeHero';
 import { Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Badge, Btn, Card, H2, Note, ProductChip } from '../components/ui';
 import { PRODUCTS, STRATEGY_HINT } from '../data/products';
@@ -64,11 +65,13 @@ export default function NewProject() {
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 text-2xl font-bold">新しいプロジェクトの計画</h1>
+          <h1 className="fx-h1 m-0 text-2xl font-bold">新しいプロジェクトの計画</h1>
           <div className="text-sm text-muted">何を作るかを入れると、似ている過去のプロジェクトから見積もり・リスク・必要な人を出す。入力を変えると下の数字がその場で変わる</div>
         </div>
         <Btn onClick={() => d({ type: 'npReset' })}>入力を初期値に戻す</Btn>
       </div>
+
+      <NewProjectHero />
 
       <div className="flex flex-col gap-4 wide:grid wide:grid-cols-[400px_minmax(0,1fr)] wide:items-start">
         <Card className="flex flex-col gap-4 wide:sticky wide:top-4">

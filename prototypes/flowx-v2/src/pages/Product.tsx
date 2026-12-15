@@ -1,4 +1,5 @@
 import { Link, NavLink, useParams } from 'react-router-dom';
+import { ProductHero } from '../components/ThemeHero';
 import { Bar, BarChart, CartesianGrid, Cell, LabelList, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge, Card, H2, Note, StatusBadge } from '../components/ui';
 import { Ev } from '../components/Evidence';
@@ -43,12 +44,14 @@ export default function Product() {
         </nav>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex flex-col gap-1">
-            <h1 className="m-0 text-2xl font-bold">{p.name}｜{p.desc}</h1>
+            <h1 className="fx-h1 m-0 text-2xl font-bold">{p.name}｜{p.desc}</h1>
             <div className="text-sm text-muted">{p.people}名・月の人件費 {yen(p.monthlyCost)}・契約中のお客様 {p.customers}社・{monthLabel(s.month)}</div>
           </div>
           <div className="flex items-center gap-2"><span className="text-xs text-muted">戦略</span><Badge>{s.applied?.[id] ?? p.strategy}</Badge><span className="text-xs text-muted">{STRATEGY_HINT[s.applied?.[id] ?? p.strategy]}</span></div>
         </div>
       </div>
+
+      <ProductHero id={id} />
 
       <Card pad="px-5 py-4" className={`border ${level === 'danger' ? 'border-dline' : level === 'warn' ? 'border-wline' : 'border-gline'}`}>
         <div className="text-[15px] font-bold">{headline}</div>

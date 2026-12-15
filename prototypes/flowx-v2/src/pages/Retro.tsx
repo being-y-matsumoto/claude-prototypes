@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { RetroHero } from '../components/ThemeHero';
 import { Link } from 'react-router-dom';
 import { Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer } from 'recharts';
 import { Btn, Card, H2, Note, ProductChip } from '../components/ui';
@@ -17,9 +18,11 @@ export default function Retro() {
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-2xl font-bold">プロジェクトの振り返り</h1>
+        <h1 className="fx-h1 m-0 text-2xl font-bold">プロジェクトの振り返り</h1>
         <div className="text-sm text-muted">終わったプロジェクトの計画と実績を比べ、着手前の見立てが合っていたかを確かめる。学びは次のプロジェクトの計画に戻す</div>
       </div>
+
+      <RetroHero />
 
       <div className="flex flex-wrap items-center gap-3">
         <ProductChip id={past.productId} name={`${past.name.split(' ')[0]}`} />

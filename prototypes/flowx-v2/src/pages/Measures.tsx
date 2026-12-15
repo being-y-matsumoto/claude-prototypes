@@ -4,7 +4,72 @@ import ReleaseFrame from '../components/ReleaseFrame';
 import { Badge, Btn, Card, H2, Note, ProductChip } from '../components/ui';
 import { MEASURE_OPTIONS } from '../data/releases';
 import { combos, md, productById, releaseById, yen } from '../lib/calc';
-import { useApp } from '../state';
+import { useApp, type Theme } from '../state';
+import type { MeasureOption } from '../types';
+
+const KANJI = ['一', '二', '三', '四'];
+export const DECIDE_LABEL: Partial<Record<Theme, string>> = { war: 'この作戦でいく！', rail: 'この物件を買う！', sengoku: 'この策を下知する' };
+
+/** テーマごとの打ち手のカード（作戦カード・物件・軍師の献策） */
+function ThemedOption({ theme, o, i, on, toggle }: { theme: Theme; o: MeasureOption; i: number; on: boolean; toggle: () => void }) {
+  const box = <input type="checkbox" checked={on} onChange={toggle} className="sr-only" />;
+  if (theme === 'war') {
+    return (
+      <label className={`war-card cursor-pointer flex flex-col overflow-hidden transition-transform ${on ? 'outline outline-4 outline-[#E3C26B] -translate-y-1' : ''}`}>
+        {box}
+        <div className="flex items-center justify-between bg-[#2C2618] text-[#E3C26B] px-4 py-1.5 war-mono text-xs tracking-[0.15em]">
+          <span>作戦カード No.{String(i + 1).padStart(2, '0')}</span>
+          <span>{on ? '■ 選択中' : '□ 未選択'}</span>
+        </div>
+        <div className="px-4 py-3 flex flex-col gap-2">
+          <div className="text-[16px] font-bold leading-snug">{o.label}</div>
+          <div className="text-[13px] text-[#5A5038] leading-relaxed">{o.detail}</div>
+          <div className="grid grid-cols-2 gap-2">
+            <div className="border border-[#8C7A4A] px-2.5 py-1.5"><div className="text-[11px] text-[#7A6A40]">効果</div><div className="war-mono text-lg font-bold text-[#2F6B2A]">到着 −{o.reduceDays}日</div></div>
+            <div className="border border-[#8C7A4A] px-2.5 py-1.5"><div className="text-[11px] text-[#7A6A40]">使う軍資金</div><div className="war-mono text-lg font-bold">{o.addedCost}万円</div></div>
+          </div>
+          <div className="bg-[#A0362B] text-[#FFF8DC] px-3 py-1.5 text-xs leading-relaxed"><b>代償：</b>{o.sideEffect}</div>
+        </div>
+        {on && <span className="war-stamp self-end mr-4 mb-3 text-[13px] text-[#A0362B]">発令候補</span>}
+      </label>
+    );
+  }
+  if (theme === 'rail') {
+    return (
+      <label className={`rail-event cursor-pointer flex flex-col overflow-hidden relative ${on ? 'outline outline-4 outline-offset-2 outline-[#D9480F]' : ''}`}>
+        {box}
+        <div className="bg-[#2F6FED] text-white px-4 py-2 flex items-center justify-between border-b-[3px] border-[#2E2416]">
+          <span className="rail-title text-[13px]">物件 {i + 1}</span>
+          <span className="rail-title text-[13px]">効き目：足止め −{o.reduceDays}日</span>
+        </div>
+        <div className="px-4 py-3 flex flex-col gap-2">
+          <div className="rail-title text-[17px] leading-snug">{o.label}</div>
+          <div className="text-[13px] text-muted leading-relaxed">{o.detail}</div>
+          <div className="flex items-baseline justify-between border-t-2 border-dashed border-[#D9C190] pt-2">
+            <span className="text-[13px] text-muted">買値</span>
+            <span className="rail-title text-[26px]">{o.addedCost === 0 ? '0' : o.addedCost}<span className="text-sm text-muted">万円</span></span>
+          </div>
+          <div className="rounded-xl border-2 border-[#F5B700] bg-[#FFF6D6] px-3 py-1.5 text-xs leading-relaxed text-[#6B4A00]"><b>注意：</b>{o.sideEffect}</div>
+        </div>
+        {on && <span className="absolute -top-1 left-20 rotate-6 rounded-full bg-[#E03131] text-white rail-title text-sm px-3 py-1 border-[3px] border-[#2E2416]">購入予定</span>}
+      </label>
+    );
+  }
+  return (
+    <label className={`sg-scroll cursor-pointer flex flex-col gap-2 px-5 py-4 relative ${on ? 'outline-4 outline outline-[#B0301C]' : ''}`}>
+      {box}
+      <div className="sg-brush text-[15px] text-accent">軍師の献策　其の{KANJI[i]}</div>
+      <div className="sg-brush text-[20px] leading-snug">{o.label}</div>
+      <div className="text-[13px] text-muted leading-relaxed">{o.detail}</div>
+      <div className="flex flex-wrap gap-x-5 gap-y-1 text-[14px]">
+        <span>効き目：<b className="sg-brush text-[18px] text-[#3E6B48] font-normal">落城を{o.reduceDays}日早める</b></span>
+        <span>費え：<b className="sg-brush text-[18px] font-normal">{o.addedCost}万円</b></span>
+      </div>
+      <div className="border-l-4 border-[#B0301C] pl-3 text-xs text-[#5A3A2A] leading-relaxed"><b>代償：</b>{o.sideEffect}</div>
+      {on && <span className="sg-seal absolute top-3 right-4 text-[18px]">採用</span>}
+    </label>
+  );
+}
 
 function Row({ label, from, to, better }: { label: string; from: string; to: string; better: boolean | null }) {
   return (
@@ -62,6 +127,11 @@ export default function Measures() {
       <div className="text-sm text-muted">打ち手を選ぶと、遅れ・追加の開発費・売上の後ろ倒し・リリース日がすぐに変わります（複数選べます）。前提の数字も動かせます。</div>
       <div className="flex flex-col gap-4 wide:grid wide:grid-cols-[minmax(0,1fr)_380px] wide:items-start">
         <div className="flex flex-col gap-4">
+          {DECIDE_LABEL[s.theme] ? (
+            <div role="group" aria-label="打ち手" data-notr className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
+              {opts.map((o, i) => <ThemedOption key={o.id} theme={s.theme} o={o} i={i} on={chosen.includes(o.id)} toggle={() => toggle(o.id)} />)}
+            </div>
+          ) : (
           <div role="group" aria-label="打ち手" className="grid gap-2.5 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
             {opts.map((o) => {
               const on = chosen.includes(o.id);
@@ -78,6 +148,7 @@ export default function Measures() {
               );
             })}
           </div>
+          )}
 
           <Card className="flex flex-col gap-3">
             <H2 right={changed && <button type="button" onClick={() => setAssume((x) => ({ ...x, [id]: { revenuePerMonth: r.revenuePerMonth, costPerDay: r.costPerDay } }))} className="bg-transparent border-0 text-[13px] text-accent">元に戻す</button>}>すべての組み合わせの比較</H2>
@@ -114,7 +185,7 @@ export default function Measures() {
               {chosen.includes('andon') && <div className="rounded-lg border border-wline px-3 py-2 text-xs text-warn">製品Bの法改正対応（3/31 必達）の余裕が 5日→1日 になります</div>}
               <Btn primary disabled={chosen.length === 0} className="w-full"
                 onClick={() => d({ type: 'decide', measure: { id: `m-${id}-${chosen.join('+')}`, releaseId: id, optionIds: chosen, label: cur.label, delayDays: cur.delayDays, extraDev: cur.extraDev, revenueShift: cur.revenueShift, releaseDate: cur.releaseDate } })}>
-                この打ち手に決める
+                <span data-notr>{DECIDE_LABEL[s.theme] ?? 'この打ち手に決める'}</span>
               </Btn>
               {chosen.length === 0 && <div className="text-xs text-muted">打ち手を1つ以上選ぶと決められます</div>}
             </div>

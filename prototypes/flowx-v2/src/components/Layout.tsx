@@ -1,5 +1,7 @@
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { useApp } from '../state';
+import { startTranslating, THEME_WORDS } from '../lib/themeWords';
+import { useApp, THEMES, type Theme } from '../state';
 import { MONTHS } from '../data/products';
 import { PRODUCTS } from '../data/products';
 import { EvidencePanel } from './Evidence';
@@ -57,9 +59,13 @@ export default function Layout() {
   const { s, d } = useApp();
   const { pathname } = useLocation();
   const stage = stageOf(pathname);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const [wordsOpen, setWordsOpen] = useState(false);
+  const words = THEME_WORDS[s.theme];
+  useEffect(() => (rootRef.current ? startTranslating(rootRef.current, s.theme) : undefined), [s.theme]);
 
   return (
-    <div className="min-h-screen bg-bg text-text flex flex-wrap">
+    <div ref={rootRef} key={s.theme} className="min-h-screen bg-bg text-text flex flex-wrap">
       <aside aria-label="メニュー" className="flex-[1_1_220px] max-w-full bg-side border-r border-line px-3.5 py-5 box-border flex flex-col gap-5">
         <div className="flex items-center gap-2.5 px-2.5">
           <svg width="22" height="14" viewBox="0 0 22 14" aria-hidden="true"><path d="M1 3h7l4 8h9M14 3h7" stroke="var(--accent)" strokeWidth="2" fill="none" strokeLinecap="round" /></svg>
@@ -120,13 +126,31 @@ export default function Layout() {
           </label>
           <div className="flex flex-wrap items-center gap-4 text-xs text-muted">
             <NavLink to="/about" className={`inline-flex items-center rounded-full border px-3.5 min-h-9 text-[13px] no-underline ${stage === 'about' ? 'border-accent text-accent' : 'border-line3 text-text'}`}>FLOWXのしくみ</NavLink>
-            <button
-              type="button"
-              onClick={() => d({ type: 'theme' })}
-              className="inline-flex items-center gap-1.5 rounded-full border border-line3 bg-surface2 text-text px-3.5 min-h-9 text-[13px]"
-            >
-              ◐ {s.theme === 'dark' ? 'ライトにする' : 'ダークにする'}
-            </button>
+            {words && (
+              <span className="relative" data-notr>
+                <button type="button" onClick={() => setWordsOpen((v) => !v)} aria-expanded={wordsOpen}
+                  className="inline-flex items-center rounded-full border border-line3 bg-surface2 text-text px-3.5 min-h-9 text-[13px]">ことばの対応</button>
+                {wordsOpen && (
+                  <div className="absolute right-0 top-11 z-40 w-[300px] rounded-xl border border-line3 bg-surface p-4 shadow-lg flex flex-col gap-1.5 text-[13px] text-text">
+                    <div className="font-bold">このテーマの言葉 → 標準の言葉</div>
+                    {words.table.map(([a, b]) => (
+                      <div key={a} className="flex justify-between gap-3 border-b border-line2 pb-1"><b>{a}</b><span className="text-muted">{b}</span></div>
+                    ))}
+                    <div className="text-xs text-muted pt-1">数字と計算は、どのテーマでも同じです。</div>
+                  </div>
+                )}
+              </span>
+            )}
+            <label className="inline-flex items-center gap-1.5 text-[13px] text-text">
+              <span>テーマ</span>
+              <select
+                value={s.theme}
+                onChange={(e) => d({ type: 'theme', value: e.target.value as Theme })}
+                className="bg-surface2 text-text border border-line3 rounded-full px-3 min-h-9 text-[13px]"
+              >
+                {THEMES.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+            </label>
             <span>最終同期 11/30 06:00</span>
             {['Redmine', 'GitHub', 'Slack', 'サポート'].map((x) => (
               <span key={x} className="inline-flex items-center gap-1"><span className="w-1.5 h-1.5 rounded-full bg-good" />{x}</span>

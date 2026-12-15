@@ -52,6 +52,124 @@
   color-scheme: light;
 }
 
+/* 作戦司令室（戦略ゲーム風）。オリジナルの配色：暗いオリーブの卓、真鍮の縁、地図は古い紙 */
+:root.war {
+  --bg:#161A12; --side:#10130D; --surface:#1F251A; --surface2:#1A1F15; --navon:#2A3222;
+  --line:#2C3424; --line2:#343D2A; --line3:#4A4630; --track:#2A3122; --line4:#5E5A3C;
+  --text:#ECE6CF; --strong:#FFF8DC; --text2:#D2CAAE; --muted:#A39C80;
+  --accent:#E3C26B; --danger:#FF8F7A; --good:#9FD67A; --warn:#F2C66D;
+  --dline:#6A3426; --wline:#5E4E22; --gline:#3D5A2A; --sel:#2E321C; --on-accent:#161A12;
+  --chipmix:100%; --chipbase:#ffffff;
+  --brass:#B89B5A; --paper:#D8CBA4; --ink:#3B3324;
+  --earn:#6E9E4F; --chased:#D08A2E; --fix:#C2554A;
+  color-scheme: dark;
+}
+.war-title { font-family: 'Zen Antique', serif; letter-spacing: 0.06em; }
+.war-mono { font-family: 'Share Tech Mono', ui-monospace, monospace; }
+.war-panel { background: linear-gradient(180deg, #232a1c, #1b2016); border: 1px solid var(--brass); box-shadow: inset 0 0 0 3px #10130D, inset 0 0 0 4px #4a4630; border-radius: 6px; }
+.war-map { background: radial-gradient(ellipse at 40% 40%, #E2D6B0, #C9B98C 70%, #B3A273); border: 2px solid var(--brass); box-shadow: inset 0 0 40px rgba(59,51,36,.45), 0 0 0 4px #10130D; border-radius: 6px; }
+.war-card { background: #EDE3C4; color: #2C2618; border: 1px solid #8C7A4A; border-radius: 4px; box-shadow: 3px 3px 0 #0b0d08; }
+.war-card:hover { transform: translate(-1px,-1px); box-shadow: 4px 4px 0 #0b0d08; }
+.war-stamp { border: 2px solid currentColor; border-radius: 4px; padding: 1px 8px; font-weight: 700; transform: rotate(-4deg); display: inline-block; }
+.war-btn { background: linear-gradient(180deg, #E8CC7A, #B8954A); color: #1A1A10; border: 1px solid #6E5A2A; border-radius: 4px; font-weight: 700; box-shadow: 0 3px 0 #5a4820; }
+.war-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #5a4820; }
+.war-btn:disabled { filter: grayscale(.8); opacity: .6; }
+@keyframes war-blink { 50% { opacity: 0; } }
+.war-cursor { animation: war-blink 1s steps(1) infinite; }
+@keyframes war-pulse { 0%,100% { opacity: .35; } 50% { opacity: .9; } }
+.war-pulse { animation: war-pulse 1.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .war-cursor, .war-pulse { animation: none; } }
+
+/* 鉄道すごろく（ボードゲーム風）。オリジナルの配色：明るい盤面、太い縁取り */
+:root.rail {
+  --bg:#FFFFFF; --side:#FFFFFF; --surface:#FFFFFF; --surface2:#F6F6F3; --navon:#FFEBD6;
+  --line:#E6E3DC; --line2:#E6E3DC; --line3:#D2CCC0; --track:#EFEDE8; --line4:#B9B2A4;
+  --text:#2E2416; --strong:#1C150B; --text2:#4A3C26; --muted:#7A6A4E;
+  --accent:#D9480F; --danger:#C92A2A; --good:#2B8A3E; --warn:#A35F00;
+  --dline:#F3B8B0; --wline:#EED69A; --gline:#B5DDBF; --sel:#FFEBC8; --on-accent:#FFFFFF;
+  --chipmix:55%; --chipbase:#000000;
+  --earn:#2F6FED; --chased:#F5B700; --fix:#E03131;
+  color-scheme: light;
+}
+.rail-title { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; }
+.rail-panel { background:#FFFFFF; border: 3px solid #2E2416; border-radius: 16px; box-shadow: 0 5px 0 #2E2416; }
+.rail-event { background:#FFFFFF; border: 3px solid #2E2416; border-radius: 16px; box-shadow: 0 5px 0 #2E2416; transition: transform .12s; }
+.rail-event:hover { transform: translateY(-2px); }
+.rail-btn { background: linear-gradient(180deg,#FF6B3D,#D9480F); color:#fff; border: 3px solid #2E2416; border-radius: 999px; font-family:'M PLUS Rounded 1c',sans-serif; font-weight: 800; box-shadow: 0 4px 0 #2E2416; }
+.rail-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #2E2416; }
+.rail-btn:disabled { filter: grayscale(.7); opacity: .6; }
+@keyframes rail-shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-14deg) scale(1.08); } 75% { transform: rotate(14deg) scale(1.08); } }
+.rail-rolling { animation: rail-shake .16s linear infinite; }
+@keyframes rail-bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+.rail-bob { animation: rail-bob .9s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .rail-rolling, .rail-bob { animation: none; } }
+
+/* 戦国国盗り（歴史シミュレーション風）。オリジナルの配色：和紙、墨、朱、金 */
+:root.sengoku {
+  --bg:#E9DFC8; --side:#2A241C; --surface:#F5EEDC; --surface2:#EDE3CB; --navon:#3A3226;
+  --line:#CDBF9E; --line2:#D6C9A8; --line3:#B9A67E; --track:#E2D6B8; --line4:#A8946A;
+  --text:#231D14; --strong:#120E08; --text2:#3D3424; --muted:#6E6248;
+  --accent:#B0301C; --danger:#B0301C; --good:#3E6B48; --warn:#8A6A10;
+  --dline:#E2B3A8; --wline:#E0CC92; --gline:#B6CDB4; --sel:#F2E2C2; --on-accent:#FFFFFF;
+  --chipmix:55%; --chipbase:#000000;
+  --earn:#4E7A55; --chased:#C9A227; --fix:#A63A2B;
+  color-scheme: light;
+}
+:root.sengoku aside { --color-text:#EFE6D0; --color-text2:#D8CCB0; --color-muted:#B3A584; --color-strong:#FFF8E6; --color-surface2:#3A3226; --color-line4:#6E6248; --color-accent:#F08A6E; color:#EFE6D0; }
+.sg-brush { font-family: 'Yuji Syuku', serif; }
+.sg-paper { background: radial-gradient(circle at 20% 30%, rgba(120,90,40,.08), transparent 40%), radial-gradient(circle at 80% 70%, rgba(120,90,40,.1), transparent 45%), #F4ECD8; border: 2px solid #231D14; border-radius: 3px; box-shadow: 4px 4px 0 rgba(35,29,20,.25); }
+.sg-fuda { background: linear-gradient(180deg,#EADBB6,#DCC79A); border: 2px solid #231D14; border-radius: 3px; box-shadow: inset 0 0 0 3px #F3E8CC, 3px 3px 0 rgba(35,29,20,.3); }
+.sg-scroll { background: #FBF6EA; border-top: 6px solid #3B2A18; border-bottom: 6px solid #3B2A18; border-left: 1px solid #B9A67E; border-right: 1px solid #B9A67E; box-shadow: 3px 3px 0 rgba(35,29,20,.25); transition: transform .12s; }
+.sg-scroll:hover { transform: translateY(-2px); }
+.sg-seal { font-family: 'Yuji Syuku', serif; color: #B0301C; border: 3px double #B0301C; padding: 2px 6px; transform: rotate(-8deg); display: inline-block; line-height: 1.1; letter-spacing: .1em; }
+.sg-btn { background: #231D14; color: #F5EEDC; border: 2px solid #231D14; border-radius: 3px; font-family: 'Yuji Syuku', serif; box-shadow: 3px 3px 0 #B0301C; }
+.sg-btn:hover { background: #3A3226; }
+.sg-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 #B0301C; }
+.sg-btn:disabled { opacity: .5; }
+@keyframes sg-pulse { 0%,100% { opacity: .3; } 50% { opacity: .95; } }
+.sg-pulse { animation: sg-pulse 1.8s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sg-pulse { animation: none; } }
+
+/* ---- テーマごとの部品の見た目（全画面にかかる） ---- */
+:root.war .fx-h1, :root.war .fx-h2 { font-family: 'Zen Antique', serif; font-weight: 400; letter-spacing: .05em; color: var(--strong); }
+:root.war .fx-h1 { font-size: 28px; }
+:root.war .fx-card, :root.war main .rounded-xl.border { background: linear-gradient(180deg,#232a1c,#1b2016); border: 1px solid var(--brass); box-shadow: inset 0 0 0 3px #10130D, inset 0 0 0 4px #4a4630; border-radius: 6px; }
+:root.war main .rounded-xl.border.bg-sel, :root.war main .rounded-xl.border.border-accent { background: #2E321C; border-color: var(--accent); box-shadow: inset 0 0 0 3px #10130D, inset 0 0 0 4px var(--accent); }
+:root.war .fx-badge { border-radius: 2px; font-family: 'Share Tech Mono', monospace; letter-spacing: .04em; }
+:root.war .fx-btn { border-radius: 4px; }
+:root.war .fx-primary { background: linear-gradient(180deg,#E8CC7A,#B8954A); color: #1A1A10; border-color: #6E5A2A; box-shadow: 0 3px 0 #5a4820; }
+:root.war .fx-seg { border-radius: 4px; border-color: var(--brass); }
+:root.war .fx-seg button { border-radius: 2px; }
+:root.war .tbl th { font-family: 'Share Tech Mono', monospace; letter-spacing: .05em; color: var(--accent); }
+:root.war main { background-image: radial-gradient(circle at 30% 0%, rgba(184,155,90,.08), transparent 50%); }
+
+:root.rail .fx-h1, :root.rail .fx-h2 { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; }
+:root.rail .fx-h1 { font-size: 28px; }
+:root.rail .fx-card, :root.rail main .rounded-xl.border { background: #fff; border: 3px solid #2E2416; border-radius: 16px; box-shadow: 0 5px 0 #2E2416; }
+:root.rail main .rounded-xl.border.bg-sel, :root.rail main .rounded-xl.border.border-accent { background: #FFEBC8; border-color: #D9480F; box-shadow: 0 5px 0 #D9480F; }
+:root.rail .fx-badge { border-width: 2px; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; background: #fff; }
+:root.rail .fx-btn { border-radius: 999px; border-width: 3px; border-color: #2E2416; font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; box-shadow: 0 3px 0 #2E2416; }
+:root.rail .fx-primary { background: linear-gradient(180deg,#FF6B3D,#D9480F); color: #fff; }
+:root.rail .fx-seg { border: 3px solid #2E2416; border-radius: 16px; background: #fff; }
+:root.rail .fx-seg button { border-radius: 12px; }
+:root.rail .tbl th { font-family: 'M PLUS Rounded 1c', sans-serif; font-weight: 800; color: #2E2416; }
+:root.rail main { background-image: radial-gradient(#ECE9E2 1.2px, transparent 1.2px); background-size: 22px 22px; }
+:root.rail aside { border-right: 3px solid #2E2416; }
+
+:root.sengoku .fx-h1, :root.sengoku .fx-h2 { font-family: 'Yuji Syuku', serif; font-weight: 400; color: var(--strong); }
+:root.sengoku .fx-h1 { font-size: 32px; }
+:root.sengoku .fx-h2 { font-size: 19px; }
+:root.sengoku .fx-card, :root.sengoku main .rounded-xl.border { background: radial-gradient(circle at 20% 30%, rgba(120,90,40,.07), transparent 40%), #F4ECD8; border: 2px solid #231D14; border-radius: 3px; box-shadow: 4px 4px 0 rgba(35,29,20,.22); }
+:root.sengoku main .rounded-xl.border.bg-sel, :root.sengoku main .rounded-xl.border.border-accent { background: #FBF0D8; border-color: #B0301C; box-shadow: 4px 4px 0 rgba(176,48,28,.45); }
+:root.sengoku .fx-badge { border-radius: 2px; border-width: 2px; font-family: 'Yuji Syuku', serif; font-weight: 400; font-size: 13px; }
+:root.sengoku .fx-btn { border-radius: 3px; border-width: 2px; border-color: #231D14; font-family: 'Yuji Syuku', serif; font-weight: 400; font-size: 15px; }
+:root.sengoku .fx-primary { background: #231D14; color: #F5EEDC; box-shadow: 3px 3px 0 #B0301C; }
+:root.sengoku .fx-seg { border: 2px solid #231D14; border-radius: 3px; background: #EDE3CB; }
+:root.sengoku .fx-seg button { border-radius: 2px; }
+:root.sengoku .fx-seg button[aria-checked="true"] { background: #231D14; color: #F5EEDC; }
+:root.sengoku .tbl th { font-family: 'Yuji Syuku', serif; font-size: 14px; color: var(--text); }
+:root.sengoku main { background-image: radial-gradient(circle at 70% 20%, rgba(120,90,40,.06), transparent 40%); }
+
 html, body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font-sans); }
 button { font-family: inherit; cursor: pointer; }
 ul:not(.list-none) { list-style: disc; }

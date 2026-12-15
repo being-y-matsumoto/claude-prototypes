@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { TeamHero } from '../components/ThemeHero';
 import { Badge, Btn, Card, H2, Note, ProductChip } from '../components/ui';
 import { GOOD_PAIRS, MATCH, PEOPLE, SKILLS, type Skill } from '../data/plan';
 import { RELEASES } from '../data/releases';
@@ -31,7 +32,7 @@ export default function Team() {
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex flex-col gap-1">
-          <h1 className="m-0 text-2xl font-bold">体制とスキルマップ</h1>
+          <h1 className="fx-h1 m-0 text-2xl font-bold">体制とスキルマップ</h1>
           <div className="text-sm text-muted">誰が何をできて、どこが足りないか。人を選ぶと、表の穴が埋まっていく</div>
         </div>
         <div className="flex items-center gap-2 text-sm">
@@ -39,6 +40,8 @@ export default function Team() {
           {!s.planned && <span className="text-xs text-warn">（未登録。<Link to="/plan/new" className="text-accent">新しいプロジェクトの計画</Link>で登録すると、その内容で表示）</span>}
         </div>
       </div>
+
+      <TeamHero />
 
       {freed.length > 0 && (
         <div className="rounded-xl border border-gline bg-surface px-4 py-3 text-[13px]">

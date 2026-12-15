@@ -37,7 +37,7 @@ export default function About() {
   return (
     <div className="flex flex-col gap-[22px]">
       <div className="flex flex-col gap-1">
-        <h1 className="m-0 text-2xl font-bold">FLOWXのしくみ</h1>
+        <h1 className="fx-h1 m-0 text-2xl font-bold">FLOWXのしくみ</h1>
         <div className="text-sm text-muted">開発の状態を「お金と納期」に翻訳して、経営と開発が同じ数字で判断する</div>
       </div>
       <Card className="flex flex-col gap-4">
