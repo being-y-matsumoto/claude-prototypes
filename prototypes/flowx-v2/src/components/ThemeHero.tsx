@@ -3,7 +3,7 @@ import { useApp, type Theme } from '../state';
 import { impactOf, md, mixFor, productById, releaseById, rippleFor, snapshot, yen } from '../lib/calc';
 import { PAST_MEASURES, PRODUCTS, STAGE_WAITS } from '../data/products';
 import { PEOPLE, RETRO } from '../data/plan';
-import { assign, estimate, needs } from '../lib/estimate';
+import { estimate, needs, teamFill } from '../lib/estimate';
 
 /**
  * テーマを選んだときだけ各画面の上に出す「見せ場」。標準のテーマでは何も出さない。
@@ -285,7 +285,7 @@ export function TeamHero() {
   const t = s.theme;
   const proj = s.planned ?? s.np;
   const nd = needs(proj);
-  const { filled } = assign(s.teamSel, nd);
+  const { filled } = teamFill(s.teamSel, s.teamOut, nd);
   const chosen = PEOPLE.filter((p) => s.teamSel.includes(p.id));
   const totalNeed = nd.reduce((n, x) => n + x.required, 0);
   const totalFilled = nd.reduce((n, x) => n + Math.min(x.required, filled[x.category] ?? 0), 0);
@@ -313,7 +313,7 @@ export function TeamHero() {
           );
         })}
       </div>
-      {chosen.length > 0 && <div className="text-[13px] text-text2">選んだ人：{chosen.map((p) => p.name).join('、')}</div>}
+      {(chosen.length > 0 || s.teamOut > 0) && <div className="text-[13px] text-text2">選んだ人：{chosen.map((p) => p.name).join('、')}{s.teamOut > 0 ? `${chosen.length ? '、' : ''}外注${s.teamOut}名` : ''}</div>}
     </Frame>
   );
 }

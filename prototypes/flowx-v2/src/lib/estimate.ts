@@ -115,3 +115,29 @@ export function assign(selected: string[], need: { category: Skill; required: nu
   }
   return { filled, slot };
 }
+
+/** 外注も含めた枠の埋まり方。外注は、社内で埋まらなかった枠に先頭から入る */
+export function teamFill(selected: string[], outsource: number, need: { category: Skill; required: number }[]) {
+  const { filled, slot } = assign(selected, need);
+  const all: Partial<Record<Skill, number>> = { ...filled };
+  const outSlots: Skill[] = [];
+  let left = outsource;
+  for (const n of need) {
+    while (left > 0 && (all[n.category] ?? 0) < n.required) { all[n.category] = (all[n.category] ?? 0) + 1; outSlots.push(n.category); left--; }
+  }
+  return { filled: all, slot, outSlots, unused: left };
+}
+
+/** 過去のプロジェクトの、外注の割合ごとの平均の遅れ */
+export function outsourceBands() {
+  const bands = [
+    { label: '0〜20%', min: 0, max: 20 },
+    { label: '21〜40%', min: 21, max: 40 },
+    { label: '41%以上', min: 41, max: 100 },
+  ];
+  return bands.map((b) => {
+    const ps = PAST_PROJECTS.filter((p) => p.outsourcePct >= b.min && p.outsourcePct <= b.max);
+    const avg = ps.length ? Math.round((ps.reduce((n, p) => n + p.delay, 0) / ps.length) * 10) / 10 : 0;
+    return { ...b, projects: ps, avg };
+  });
+}

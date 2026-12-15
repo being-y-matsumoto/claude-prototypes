@@ -10,14 +10,15 @@ export interface PastProject {
   id: string; name: string; productId: ProductId; type: ProjectType;
   screens: number; integrations: number; months: number; cost: number; delay: number; people: number;
   topCause: string;
+  outsourcePct: number; // 体制のうち外注の割合（%）
 }
 export const PAST_PROJECTS: PastProject[] = [
-  { id: 'c15', name: '製品C v1.5 店舗管理画面', productId: 'C', type: '新機能', screens: 10, integrations: 1, months: 5, cost: 700, delay: 4, people: 5, topCause: 'レビュー待ち' },
-  { id: 'c20', name: '製品C v2.0 予約の一括登録', productId: 'C', type: '新機能', screens: 8, integrations: 1, months: 4.5, cost: 620, delay: 5, people: 4, topCause: 'レビュー待ち' },
-  { id: 'a28', name: '製品A v2.8 請求書の電子化', productId: 'A', type: '新機能', screens: 12, integrations: 2, months: 6, cost: 1050, delay: 9, people: 6, topCause: '仕様の社内確認待ち' },
-  { id: 'a29', name: '製品A v2.9 締め処理の改善', productId: 'A', type: '作り直し', screens: 6, integrations: 1, months: 3.5, cost: 540, delay: 7, people: 4, topCause: '仕様の社内確認待ち' },
-  { id: 'b-kintai', name: '製品B 勤怠データ連携', productId: 'B', type: '新機能', screens: 7, integrations: 3, months: 6.5, cost: 860, delay: 10, people: 5, topCause: '仕様の社内確認待ち' },
-  { id: 'b26', name: '製品B 2026年度 法改正対応', productId: 'B', type: '法改正', screens: 5, integrations: 0, months: 4, cost: 380, delay: 0, people: 4, topCause: '—' },
+  { id: 'c15', name: '製品C v1.5 店舗管理画面', productId: 'C', type: '新機能', screens: 10, integrations: 1, months: 5, cost: 700, delay: 4, people: 5, topCause: 'レビュー待ち' , outsourcePct: 20 },
+  { id: 'c20', name: '製品C v2.0 予約の一括登録', productId: 'C', type: '新機能', screens: 8, integrations: 1, months: 4.5, cost: 620, delay: 5, people: 4, topCause: 'レビュー待ち' , outsourcePct: 0 },
+  { id: 'a28', name: '製品A v2.8 請求書の電子化', productId: 'A', type: '新機能', screens: 12, integrations: 2, months: 6, cost: 1050, delay: 9, people: 6, topCause: '仕様の社内確認待ち' , outsourcePct: 50 },
+  { id: 'a29', name: '製品A v2.9 締め処理の改善', productId: 'A', type: '作り直し', screens: 6, integrations: 1, months: 3.5, cost: 540, delay: 7, people: 4, topCause: '仕様の社内確認待ち' , outsourcePct: 25 },
+  { id: 'b-kintai', name: '製品B 勤怠データ連携', productId: 'B', type: '新機能', screens: 7, integrations: 3, months: 6.5, cost: 860, delay: 10, people: 5, topCause: '仕様の社内確認待ち' , outsourcePct: 40 },
+  { id: 'b26', name: '製品B 2026年度 法改正対応', productId: 'B', type: '法改正', screens: 5, integrations: 0, months: 4, cost: 380, delay: 0, people: 4, topCause: '—' , outsourcePct: 0 },
 ];
 
 // 新しいプロジェクトの初期値（仮値）
@@ -65,6 +66,32 @@ export const MATCH: Record<string, { score: number; breakdown: { skill: number; 
 };
 
 export const GOOD_PAIRS = [{ a: 't-tanaka', b: 't-suzuki', note: '製品B 勤怠データ連携で、仕様の確認が早く回った組み合わせ' }];
+
+/** 一緒にやった実績から見た組み合わせ（仮値）。days は見込みの遅れへの影響（−は早まる） */
+export interface PairRecord { a: string; b: string; verdict: '良い' | '注意'; project: string; evidence: string; days: number }
+export const PAIR_RECORDS: PairRecord[] = [
+  { a: 't-tanaka', b: 't-suzuki', verdict: '良い', project: '製品B 勤怠データ連携', evidence: '仕様の確認の回答まで平均0.6日（ほかの組み合わせは1.2日）', days: -2 },
+  { a: 't-suzuki', b: 't-takahashi', verdict: '良い', project: '製品C v2.0 予約の一括登録', evidence: '画面の作り直しが0件', days: -1 },
+  { a: 't-ito', b: 't-takahashi', verdict: '良い', project: '製品C v1.5 店舗管理画面', evidence: 'テストの差し戻しから修正までが平均0.5日', days: -1 },
+  { a: 't-sato', b: 't-takahashi', verdict: '注意', project: '製品A v2.8 請求書の電子化', evidence: 'レビューの差し戻しが平均2.6回（ほかの組み合わせは1.2回）', days: 3 },
+  { a: 't-sato', b: 't-tanaka', verdict: '注意', project: '製品A v3.0（進行中）', evidence: 'レビューが佐藤さんに集中し、田中さんの待ちが平均2.1日', days: 2 },
+];
+
+/** タイプ診断の組み合わせ（参考。判断の材料には実績を優先する） */
+export const TYPE_HINTS: Record<string, string> = {
+  '狼|猿': '進め方の速さが違い、最初に進め方のすり合わせが要る',
+  '黒ひょう|ペガサス': '思いつきを形にするのが速い組み合わせ',
+  'ペガサス|猿': 'アイデアを出し合える。決めごとは文書に残すとよい',
+  '子守熊|猿': '慎重さと速さで補い合う',
+  '狼|黒ひょう': 'どちらも一人で進めがち。途中の共有の場を決めておく',
+};
+export const typeHint = (x: string, y: string) => TYPE_HINTS[`${x}|${y}`] ?? TYPE_HINTS[`${y}|${x}`] ?? null;
+
+/** 外注（仮値） */
+export const OUTSOURCE = {
+  monthlyCost: 90, // 1名あたりの月額（万円）
+  perInternal: 2, // 社内の1人が管理できる外注の人数
+};
 
 // 終わったプロジェクトの振り返り（仮値）
 export const RETRO = {
