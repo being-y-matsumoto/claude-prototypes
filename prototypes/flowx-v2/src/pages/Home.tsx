@@ -91,7 +91,7 @@ export default function Home() {
         <div className="flex flex-col gap-4">
           {s.applied && (
             <>
-              <H2 right={<MoreLink to="/plan">選び直しを見る</MoreLink>}>来月（12月）からの方針</H2>
+              <H2 right={<MoreLink to="/review">選び直しを見る</MoreLink>}>来月（12月）からの方針</H2>
               <Card pad="px-[18px] py-4" className="flex flex-col gap-3 border border-gline">
                 {PRODUCTS.map((p) => (
                   <div key={p.id} className="flex flex-col gap-1">

@@ -1,14 +1,31 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Badge, Btn, Card, H2, JudgeBadge, MixBar, MixLegend, Note, ProductChip } from '../components/ui';
+import { Link } from 'react-router-dom';
+import { Badge, Btn, Card, H2, JudgeBadge, MixBar, MixLegend, Note, ProductChip, Segmented } from '../components/ui';
 import { Ev } from '../components/Evidence';
-import { EFFORT_MIX, IMPROVEMENTS, INTENT_GAPS, PAST_MEASURES, PRODUCTS } from '../data/products';
-import { md, mixFor, productById, releaseById, rippleFor, yen } from '../lib/calc';
+import { EFFORT_MIX, IMPROVEMENTS, INTENT_GAPS, PAST_MEASURES, PRODUCTS, STRATEGY_HINT } from '../data/products';
+import type { Product, Strategy } from '../types';
+import { gapOf, md, mixFor, productById, releaseById, rippleFor, yen } from '../lib/calc';
+
+/** 選んだ結果を、押す前に見せる */
+function Preview({ p, v }: { p: Product; v: Strategy }) {
+  const m = mixFor('2026-11').find((x) => x.id === p.id)!;
+  const rp = rippleFor(p.id, '2026-11');
+  const keep = Math.max(2, Math.round(p.people * 0.6));
+  const items: [string, string][] =
+    v === '伸ばす' ? [['新機能に回す力', `今は月${yen(m.earnCost)}（稼ぐ ${m.earn}%）`], ['先に解くこと', m.chased + m.fix >= 60 ? `火消し 月${yen(m.fireCost)} を減らさないと伸ばせない` : 'レビューなどの詰まりを解く'], ['新しいプロジェクト', '立てる']]
+    : v === '守る' ? [['新機能', '作らない（保守と法改正だけ）'], ['目安の人数', `${keep}名（今は${p.people}名）`], ['空く人', `${p.people - keep}名 → ほかの製品へ`]]
+    : [['空く人とお金', `${p.people}名・月${yen(p.monthlyCost)} → ほかの製品へ（段階的に）`], ['止まる新規の売上', `月${yen(p.newRevenue)}`], ['保守を続けるお客様', `${p.customers}社（サポート終了は1年後を想定）`], ['波及コスト', `月${yen(rp.total)} は保守が続く間残る`]];
+  return (
+    <div className={`rounded-lg px-3.5 py-3 flex flex-col gap-1.5 text-[13px] ${v === '終わらせる' ? 'border border-dline' : 'bg-surface2'}`}>
+      <div className="text-xs text-muted">選ぶとどうなるか</div>
+      {items.map(([k, val]) => <div key={k} className="grid grid-cols-[120px_minmax(0,1fr)] gap-2"><span className="text-muted">{k}</span><span className="text-text2">{val}</span></div>)}
+    </div>
+  );
+}
 import { useApp } from '../state';
 
 export default function Review() {
   const { s, d } = useApp();
-  const nav = useNavigate();
   const [modal, setModal] = useState<string | null>(null);
   const mix = mixFor('2026-11');
   const route = (amount: number) => (amount >= s.threshold ? '社長に相談' : '部内で解決');
@@ -113,7 +130,40 @@ export default function Review() {
         </Card>
       </div>
 
-      <div className="flex justify-end"><Btn primary onClick={() => nav('/plan')}>選び直しへ進む</Btn></div>
+      <section className="flex flex-col gap-3" aria-label="選び直し" id="choose">
+        <H2>④ 選び直し（製品ごとの方針。来月から）</H2>
+        <div className="text-[13px] text-muted">①〜③を見たうえで、経営と開発責任者が製品ごとに選ぶ。結果は来月の進め方と、新しいプロジェクトを立てるかどうかに効く</div>
+        <div className="grid gap-4 grid-cols-[repeat(auto-fit,minmax(300px,1fr))]">
+          {PRODUCTS.map((p) => {
+            const m = mix.find((x) => x.id === p.id)!;
+            const g = gapOf(p.id);
+            const v = s.strategies[p.id];
+            return (
+              <Card key={p.id} className="flex flex-col gap-3">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="flex flex-col gap-0.5"><ProductChip id={p.id} name={p.name} /><span className="text-xs text-muted">{p.desc}</span></span>
+                  <span className="text-xs text-muted whitespace-nowrap">前回：{p.strategy}</span>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs text-muted">
+                  <span>稼ぐ <b className="text-text">{m.earn}%</b></span>・<span>判定 <Badge>{g.verdict}</Badge></span>・<span>火消し <b className="text-text">{yen(m.fireCost)}</b></span>
+                </div>
+                <div className="text-xs text-text2">この製品を、来月から…</div>
+                <Segmented<Strategy> label={`${p.name}の方針`} value={v} options={['伸ばす', '守る', '終わらせる']} hints={STRATEGY_HINT} onChange={(x) => d({ type: 'strategy', productId: p.id, value: x })} />
+                <Preview p={p} v={v} />
+                <label className="flex flex-col gap-1.5 text-xs text-muted">
+                  来月の方針（いま動いている開発の進め方）
+                  <textarea value={s.notes[p.id]} rows={2} onChange={(e) => d({ type: 'note', productId: p.id, value: e.target.value })}
+                    className="bg-surface2 border border-line3 rounded-lg p-2.5 text-sm text-text resize-y font-[inherit]" />
+                </label>
+              </Card>
+            );
+          })}
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Note>反映すると、ホームに「来月からの方針」が出て、<Link to="/plan/new" className="text-accent">新しいプロジェクトの計画</Link>で方針との整合が確かめられます。「終わらせる」にした製品の人は、スキルマップで「出せる人」に加わります。</Note>
+          <Btn primary onClick={() => d({ type: 'apply' })}>来月の方針に反映する</Btn>
+        </div>
+      </section>
 
       {modal && (() => {
         const g = INTENT_GAPS.find((x) => x.productId === modal)!;

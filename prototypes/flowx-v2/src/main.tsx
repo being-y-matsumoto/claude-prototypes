@@ -9,7 +9,9 @@ import Product from './pages/Product';
 import ReleaseDetail from './pages/ReleaseDetail';
 import Measures from './pages/Measures';
 import Review from './pages/Review';
-import Plan from './pages/Plan';
+import NewProject from './pages/NewProject';
+import Team from './pages/Team';
+import Retro from './pages/Retro';
 import About from './pages/About';
 
 
@@ -24,7 +26,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
             <Route path="releases/:id" element={<ReleaseDetail />} />
             <Route path="releases/:id/measures" element={<Measures />} />
             <Route path="review" element={<Review />} />
-            <Route path="plan" element={<Plan />} />
+            <Route path="plan/new" element={<NewProject />} />
+            <Route path="plan/team" element={<Team />} />
+            <Route path="review/retro" element={<Retro />} />
             <Route path="about" element={<About />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Route>

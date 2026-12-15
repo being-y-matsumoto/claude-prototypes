@@ -5,19 +5,33 @@ import { PRODUCTS } from '../data/products';
 import { EvidencePanel } from './Evidence';
 import type { Month } from '../types';
 
-const NAV: { stage: 'run' | 'review' | 'plan'; title: string; sub: string; items: { to: string; label: string; match: string }[] }[] = [
-  { stage: 'run', title: '実行・改善', sub: '今の状況と打ち手', items: [
+const NAV: { stage: 'plan' | 'run' | 'review'; title: string; sub: string; items: { to: string; label: string; match: string }[] }[] = [
+  { stage: 'plan', title: 'プロジェクトの計画', sub: '大きなPDCAのP', items: [
+    { to: '/plan/new', label: '新しいプロジェクトの計画', match: '^/plan/new' },
+    { to: '/plan/team', label: '体制とスキルマップ', match: '^/plan/team' },
+  ] },
+  { stage: 'run', title: '実行中', sub: '小さなPDCA', items: [
     { to: '/', label: 'ホーム', match: '^/$' },
-    { to: '/products/A', label: '製品', match: '^/products' },
     { to: '/releases/a30', label: 'リリースの遅れと原因', match: '^/releases/[^/]+$' },
     { to: '/releases/a30/measures', label: '打ち手の試算', match: '/measures$' },
+    { to: '/products/A', label: '製品', match: '^/products' },
   ] },
-  { stage: 'review', title: '評価', sub: '答え合わせ', items: [
-    { to: '/review', label: '月次評価', match: '^/review' },
+  { stage: 'review', title: '評価', sub: '答え合わせと学び', items: [
+    { to: '/review', label: '月次評価と選び直し', match: '^/review$' },
+    { to: '/review/retro', label: 'プロジェクトの振り返り', match: '^/review/retro' },
   ] },
-  { stage: 'plan', title: '計画', sub: '選び直して次へ', items: [
-    { to: '/plan', label: '選び直しと次のリリース', match: '^/plan' },
-  ] },
+];
+
+/** 画面ごとの「どのPDCAのどこか」 */
+const LOOP: { match: string; loop: '大きなPDCA' | '小さなPDCA' | '経営の判断'; step: string; text: string }[] = [
+  { match: '^/plan/new', loop: '大きなPDCA', step: 'P 計画', text: 'プロジェクトの開始から終わりまでの、最初の計画' },
+  { match: '^/plan/team', loop: '大きなPDCA', step: 'P 計画', text: '計画したプロジェクトに人を割り当てる' },
+  { match: '^/$', loop: '小さなPDCA', step: 'C 評価 → P 計画', text: '今の状況を見て、判断が必要なことを決める（毎週）' },
+  { match: '^/releases/[^/]+$', loop: '小さなPDCA', step: 'C 評価', text: '遅れの原因を、記録から確かめる' },
+  { match: '/measures$', loop: '小さなPDCA', step: 'P 計画', text: '打ち手を試算して決める。翌月に答え合わせ' },
+  { match: '^/products', loop: '小さなPDCA', step: 'C 評価', text: '製品ごとに、力の使われ方と詰まりを見る' },
+  { match: '^/review$', loop: '小さなPDCA', step: 'C 評価・A 改善 ＋ 経営の判断', text: '月に1回、打ち手の答え合わせをして、製品ごとの方針を選び直す' },
+  { match: '^/review/retro', loop: '大きなPDCA', step: 'C 評価・A 改善', text: '終わったプロジェクトを振り返り、学びを次の計画に戻す' },
 ];
 
 function stageOf(path: string) {
@@ -25,6 +39,18 @@ function stageOf(path: string) {
   if (path.startsWith('/review')) return 'review';
   if (path.startsWith('/about')) return 'about';
   return 'run';
+}
+
+function LoopTag({ path }: { path: string }) {
+  const t = LOOP.find((x) => new RegExp(x.match).test(path));
+  if (!t) return null;
+  const big = t.loop === '大きなPDCA';
+  return (
+    <NavLink to="/about" className="no-underline self-start inline-flex flex-wrap items-center gap-2 rounded-full border border-line3 bg-surface px-3 py-1 text-xs text-muted hover:border-accent">
+      <span className={`rounded-full px-2 py-0.5 font-bold ${big ? 'bg-[color-mix(in_srgb,#F2A541_22%,transparent)] text-warn' : 'bg-sel text-accent'}`}>{t.loop}</span>
+      <b className="text-text">{t.step}</b><span>{t.text}</span>
+    </NavLink>
+  );
 }
 
 export default function Layout() {
@@ -43,7 +69,7 @@ export default function Layout() {
           {NAV.map((g) => (
             <div key={g.stage} className="flex flex-col gap-1">
               {g.title && (
-                <div className={`px-2.5 pb-1 flex items-baseline gap-2 ${stage === g.stage ? 'text-accent' : 'text-muted'}`}>
+                <div className={`px-2.5 pb-1 flex flex-col gap-0.5 ${stage === g.stage ? 'text-accent' : 'text-muted'}`}>
                   <span className="text-[13px] font-bold">{g.title}</span>
                   <span className="text-[11px] opacity-80">{g.sub}</span>
                 </div>
@@ -109,6 +135,7 @@ export default function Layout() {
           </div>
         </header>
         <div className="w-full max-w-[1120px] wide:max-w-[1600px] box-border p-7 flex flex-col gap-[22px]">
+          <LoopTag path={pathname} />
           <Outlet />
         </div>
       </main>

@@ -2,6 +2,8 @@ import { createContext, useContext, useEffect, useReducer, type ReactNode } from
 import type { DecidedMeasure, Month, Strategy } from './types';
 import { PRODUCTS, DEFAULT_THRESHOLD, NEXT_NOTES } from './data/products';
 import type { EvidenceKey } from './components/Evidence';
+import { NEW_PROJECT_DEFAULT, RETRO } from './data/plan';
+import type { NewProject } from './lib/estimate';
 
 type Theme = 'dark' | 'light';
 
@@ -17,6 +19,9 @@ export interface State {
   teamConfirmed: boolean;
   evidence: EvidenceKey | null;
   toast: string | null;
+  np: NewProject;
+  planned: NewProject | null;
+  learnings: string[];
 }
 
 type Action =
@@ -31,7 +36,11 @@ type Action =
   | { type: 'toggleTalent'; id: string }
   | { type: 'confirmTeam' }
   | { type: 'evidence'; key: EvidenceKey | null }
-  | { type: 'toast'; message: string | null };
+  | { type: 'toast'; message: string | null }
+  | { type: 'np'; patch: Partial<NewProject> }
+  | { type: 'npReset' }
+  | { type: 'register' }
+  | { type: 'learning'; text: string };
 
 function loadTheme(): Theme {
   try {
@@ -53,6 +62,9 @@ const initial: State = {
   teamConfirmed: false,
   evidence: null,
   toast: null,
+  np: { ...NEW_PROJECT_DEFAULT },
+  planned: null,
+  learnings: [...RETRO.initialLearnings],
 };
 
 function reducer(s: State, a: Action): State {
@@ -67,7 +79,7 @@ function reducer(s: State, a: Action): State {
     case 'undecide': return { ...s, decided: s.decided.filter((m) => m.id !== a.id), toast: '登録を取り消しました' };
     case 'strategy': return { ...s, strategies: { ...s.strategies, [a.productId]: a.value } };
     case 'note': return { ...s, notes: { ...s.notes, [a.productId]: a.value } };
-    case 'apply': return { ...s, applied: { ...s.strategies }, toast: '来月の方針と次のリリースに反映しました' };
+    case 'apply': return { ...s, applied: { ...s.strategies }, toast: '来月の方針と、新しいプロジェクトの計画に反映しました' };
     case 'threshold': return { ...s, threshold: a.value };
     case 'toggleTalent':
       if (s.teamConfirmed) return s;
@@ -75,6 +87,10 @@ function reducer(s: State, a: Action): State {
     case 'confirmTeam': return { ...s, teamConfirmed: true, toast: s.teamSel.length + '名をメンバーに決めました' };
     case 'evidence': return { ...s, evidence: a.key };
     case 'toast': return { ...s, toast: a.message };
+    case 'np': return { ...s, np: { ...s.np, ...a.patch } };
+    case 'npReset': return { ...s, np: { ...NEW_PROJECT_DEFAULT } };
+    case 'register': return { ...s, planned: { ...s.np }, teamSel: [], teamConfirmed: false, toast: '計画として登録しました。体制とスキルマップへ送りました' };
+    case 'learning': return { ...s, learnings: [...s.learnings, a.text], toast: '学びを保存しました。新しいプロジェクトの計画に出ます' };
   }
 }
 
