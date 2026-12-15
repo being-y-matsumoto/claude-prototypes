@@ -67,6 +67,8 @@ export default function Team() {
 
       <TeamHero />
 
+      <TeamPower p={power} />
+
       {freed.length > 0 && (
         <div className="rounded-xl border border-gline bg-surface px-4 py-3 text-[13px]">
           選び直しで「終わらせる」にした製品の人（{freed.map((p) => p.name).join('、')}）は、稼働可能が上がり「出せる人」に加わっています。
@@ -138,7 +140,6 @@ export default function Team() {
         </Card>
 
         <div className="flex flex-col gap-4">
-          <TeamPower p={power} />
           <Card className="flex flex-col gap-3">
             <H2 right={<span className="text-xs text-muted">選択中 {s.teamSel.length}名</span>}>候補者（マッチ度順）</H2>
             <div className="flex flex-col gap-2 max-h-[560px] overflow-y-auto pr-1">
