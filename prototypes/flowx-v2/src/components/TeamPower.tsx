@@ -1,9 +1,14 @@
 import { Legend, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar, RadarChart, ResponsiveContainer, Tooltip } from 'recharts';
 import { Card, H2, Note } from './ui';
 import type { teamPower } from '../lib/teamPower';
+import { useApp } from '../state';
 
-/** チームの総合力：数字・バフとデバフ・6軸のレーダー */
+/** チームの総合力：数字・相乗効果とリスク・6軸のレーダー。ゲーム風テーマではバフ・デバフと呼ぶ */
 export default function TeamPower({ p }: { p: ReturnType<typeof teamPower> }) {
+  const { s } = useApp();
+  const game = s.theme === 'war' || s.theme === 'rail' || s.theme === 'sengoku';
+  const PLUS = game ? 'バフ' : '相乗効果';
+  const MINUS = game ? 'デバフ' : 'リスク';
   const tone = p.score >= 70 ? 'text-good' : p.score >= 50 ? 'text-warn' : 'text-danger';
   return (
     <Card className="flex flex-col gap-3">
@@ -13,8 +18,8 @@ export default function TeamPower({ p }: { p: ReturnType<typeof teamPower> }) {
       <div className="flex flex-wrap items-end gap-x-4 gap-y-1">
         <span className={`text-[44px] font-bold leading-none ${p.headcount ? tone : 'text-muted'}`}>{p.headcount ? p.score : '—'}</span>
         <span className="text-[13px] text-muted pb-1">素の力 {p.baseScore}</span>
-        <span className="text-[13px] font-bold text-good pb-1">バフ +{p.buff}</span>
-        <span className="text-[13px] font-bold text-danger pb-1">デバフ {p.debuff}</span>
+        <span className="text-[13px] font-bold text-good pb-1">{PLUS} +{p.buff}</span>
+        <span className="text-[13px] font-bold text-danger pb-1">{MINUS} {p.debuff}</span>
       </div>
       {p.headcount === 0 && <div className="text-[13px] text-muted">下の候補者を選ぶか外注を足すと、総合力が出て、レーダーが「求められる水準」に向かって広がります。</div>}
       <div className="h-[290px]">
@@ -25,7 +30,7 @@ export default function TeamPower({ p }: { p: ReturnType<typeof teamPower> }) {
             <PolarRadiusAxis domain={[0, 100]} tick={false} axisLine={false} />
             <Radar isAnimationActive={false} name="求められる水準" dataKey="required" stroke="var(--muted)" fill="transparent" strokeDasharray="4 3" />
             <Radar isAnimationActive={false} name="素の力" dataKey="before" stroke="var(--text2)" fill="var(--text2)" fillOpacity={0.08} strokeDasharray="2 2" />
-            <Radar isAnimationActive={false} name="バフ・デバフ後" dataKey="after" stroke="var(--accent)" fill="var(--accent)" fillOpacity={0.3} strokeWidth={2} />
+            <Radar isAnimationActive={false} name={`${PLUS}・${MINUS}込み`} dataKey="after" stroke="var(--accent)" fill="var(--accent)" fillOpacity={0.3} strokeWidth={2} />
             <Legend wrapperStyle={{ fontSize: 11 }} /><Tooltip />
           </RadarChart>
         </ResponsiveContainer>
@@ -43,11 +48,11 @@ export default function TeamPower({ p }: { p: ReturnType<typeof teamPower> }) {
             <b className={`whitespace-nowrap ${e.value > 0 ? 'text-good' : 'text-danger'}`}>{e.value > 0 ? '+' : ''}{e.value}</b>
           </li>
         ))}
-        {p.effects.length === 0 && <li className="text-xs text-muted">バフ・デバフはまだありません。</li>}
+        {p.effects.length === 0 && <li className="text-xs text-muted">{PLUS}・{MINUS}はまだありません。</li>}
       </ul>
       </div>
       </div>
-      <Note>素の力＝枠の埋まり具合 ×（技術・進める力・品質・余力の平均）。バフ・デバフは組み合わせの実績と体制の条件から（個人の点数は出さない）。求められる水準は、新しいプロジェクトの計画の特性から。数字のルールは仮。</Note>
+      <Note>素の力＝枠の埋まり具合 ×（技術・進める力・品質・余力の平均）。{PLUS}は良い組み合わせの実績から、{MINUS}は注意の組み合わせと体制の条件（外注の人数と割合、兼務、1人しかできないスキル）から（個人の点数は出さない）。求められる水準は、新しいプロジェクトの計画の特性から。数字のルールは仮。</Note>
     </Card>
   );
 }

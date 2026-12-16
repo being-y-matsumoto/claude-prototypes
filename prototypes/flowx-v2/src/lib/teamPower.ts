@@ -3,7 +3,7 @@ import type { Strategy } from '../types';
 import { availability, estimate, singleHolders, teamFill, type NewProject } from './estimate';
 
 /**
- * チームの総合力（0〜100）と、バフ・デバフ、6軸のレーダー。数字はすべて仮のルール。
+ * チームの総合力（0〜100）と、相乗効果（＋）・リスク（−）、6軸のレーダー。数字はすべて仮のルール。
  * 個人の点数は出さず、チームの条件と組み合わせだけで上げ下げする。
  */
 export interface Effect { label: string; reason: string; value: number; axis: Axis }
@@ -33,7 +33,7 @@ export function teamPower(selected: string[], outsource: number, proj: NewProjec
     管理のしやすさ: headcount ? 100 : 0,
   };
 
-  // バフ・デバフ
+  // 相乗効果（＋）とリスク（−）
   const effects: Effect[] = [];
   for (let i = 0; i < people.length; i++) for (let j = i + 1; j < people.length; j++) {
     const a = people[i], b = people[j];
